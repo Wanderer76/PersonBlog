@@ -1,6 +1,5 @@
 ﻿using Shared;
-using Shared.Models;
-using System.ComponentModel.DataAnnotations.Schema;
+using Shared.Services;
 
 namespace ChatService.Domain.Entities;
 
@@ -12,7 +11,6 @@ public sealed class ChatEntity : IChatEntity, ISoftDelete
     public bool IsDelete { get; private set; }
     public DateTimeOffset? DeleteDateTime { get; private set; }
     public List<ChatMemberLink> ChatMembers { get; private set; } = [];
-
     public List<ChatMessage> Messages { get; private set; } = [];
 
     private ChatEntity()
@@ -20,7 +18,7 @@ public sealed class ChatEntity : IChatEntity, ISoftDelete
 
     }
 
-    private ChatEntity(Guid id, string title, DateTimeOffset createdAt, bool isDelete, DateTimeOffset? deleteDateTime, List<ChatMemberLink> chatMembers)
+    private ChatEntity(Guid id, string title, DateTimeOffset createdAt, bool isDelete, DateTimeOffset? deleteDateTime, List<ChatMemberLink> chatMembers, List<ChatMessage> messages)
     {
         Id = id;
         Title = title;
@@ -28,9 +26,10 @@ public sealed class ChatEntity : IChatEntity, ISoftDelete
         IsDelete = isDelete;
         DeleteDateTime = deleteDateTime;
         ChatMembers = chatMembers;
+        Messages = messages ?? [];
     }
 
-    public static Result<ChatEntity> Create(Guid id, string title, DateTimeOffset createdAt, IEnumerable<ChatMemberLink> chatMembers)
+    public static Result<ChatEntity> Create(IGuidManager guidManager, string title, DateTimeOffset createdAt, IEnumerable<ChatParticipant> chatMembers)
     {
         if (chatMembers == null || chatMembers?.Any() == false)
         {
@@ -41,70 +40,9 @@ public sealed class ChatEntity : IChatEntity, ISoftDelete
             return Result<ChatEntity>.Failure(new Shared.Utils.Error("title", "Название не может быть пустым"));
 
         }
-        return new ChatEntity(id, title, createdAt, false, null, chatMembers!.ToList());
+        var chatId = guidManager.GetNewGuid();
+        return new ChatEntity(chatId, title, createdAt, false, null, [.. chatMembers.Select(x => new ChatMemberLink(chatId, x.UserId, x.IsCreator, x.Name))], [ChatMessage.GetNewChatTechMessage(guidManager, createdAt, chatId)]);
     }
 }
 
-public class ChatMemberLink : IChatEntity
-{
-    public Guid ChatId { get; private set; }
-    public Guid ChatMemberId { get; private set; }
-    public string MemberName { get; private set; }
-    public bool IsCreator { get; private set; }
-
-    [ForeignKey(nameof(ChatId))]
-    public ChatEntity ChatEntity { get; private set; } = null!;
-
-    private ChatMemberLink()
-    {
-
-    }
-
-    public ChatMemberLink(Guid chatId, Guid chatMemberId, bool isCreator, string memberName)
-    {
-        ChatId = chatId;
-        ChatMemberId = chatMemberId;
-        IsCreator = isCreator;
-        MemberName = memberName;
-    }
-}
-
-public class ChatMessage : IChatEntity, ISoftDelete
-{
-    public Guid Id { get; private set; }
-    public Guid CreatorUserId { get; private set; }
-    public string? Text { get; private set; }
-    public DateTimeOffset CreatedAt { get; private set; }
-    public DateTimeOffset? ChangedAt { get; private set; }
-    public bool IsDelete { get; private set; }
-    public DateTimeOffset? DeleteDateTime { get; private set; }
-    public List<MessageFile> MessageFiles { get; private set; } = [];
-    public List<MessageReader> MessageReader { get; private set; } = [];
-}
-
-public class MessageReader : IChatEntity
-{
-    public Guid MessageId { get; private set; }
-    public Guid UserId { get; private set; }
-    public DateTimeOffset CreatedAt { get; private set; }
-
-    [ForeignKey(nameof(MessageId))]
-    public ChatMessage Message { get; private set; }
-
-    public MessageReader(Guid messageId, Guid userId, DateTimeOffset createdAt)
-    {
-        MessageId = messageId;
-        UserId = userId;
-        CreatedAt = createdAt;
-    }
-}
-
-public class MessageFile : BaseFileMetadataEntity, IChatEntity, ISoftDelete
-{
-    public Guid MessageId { get; private set; }
-    public bool IsDelete { get; private set; }
-    public DateTimeOffset? DeleteDateTime { get; private set; }
-
-    [ForeignKey(nameof(MessageId))]
-    public ChatMessage Message { get; private set; } = null!;
-}
+public sealed record ChatParticipant(Guid UserId, bool IsCreator, string Name);

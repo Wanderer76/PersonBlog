@@ -9,20 +9,18 @@ using System.Net.Http.Json;
 
 namespace Profile.Contract.HttpClients;
 
-public sealed class ProfileHttpClient
+public sealed class ProfileHttpClient : IProfileContractService
 {
     private readonly HttpClient _httpClient;
     private readonly ICacheService _cacheService;
-    private readonly IHttpContextAccessor _httpContextAccessor;
 
-    public ProfileHttpClient(HttpClient httpClient, ICacheService cacheService, IHttpContextAccessor httpContextAccessor)
+    public ProfileHttpClient(HttpClient httpClient, ICacheService cacheService)
     {
         _httpClient = httpClient;
         _cacheService = cacheService;
-        this._httpContextAccessor = httpContextAccessor;
     }
 
-    public async Task<ProfileModel> GetProfileByUserIdAsync(Guid userId)
+    public async Task<ProfileModel> GetProfileByUserIdAsync(Guid userId, CancellationToken cancellationToken = default)
     {
         var key = new AppProfileCacheKey(userId);
         var cachedResult = await _cacheService.GetCachedDataAsync<ProfileModel>(key);

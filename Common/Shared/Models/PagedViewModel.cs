@@ -2,25 +2,40 @@
 
 namespace Shared.Models;
 
-public class PagedListViewModel<T>
+public class PagedListViewModel<T>(int totalPageCount, int pageSize, int totalPostsCount, IReadOnlyList<T> items)
 {
     [Required]
-    public int TotalPageCount { get; init; }
+    public int TotalPageCount { get; init; } = totalPageCount;
     [Required]
-    public int PageSize { get; init; }
+    public int PageSize { get; init; } = pageSize;
     [Required]
-    public int TotalPostsCount { get; init; }
+    public int TotalPostsCount { get; init; } = totalPostsCount;
     [Required]
-    public IReadOnlyList<T> Items { get; init; }
+    public IReadOnlyList<T> Items { get; init; } = items;
+}
 
-    public PagedListViewModel(int totalPageCount, int pageSize, int totalPostsCount, IReadOnlyList<T> items)
+public sealed class PageRequest
+{
+    [Range(1, int.MaxValue)]
+    public int Page { get; init; }
+
+    [Range(0, int.MaxValue)]
+    public int PageSize { get; init; }
+
+    public Direction Direction { get; init; }
+
+    public PageRequest(int page, int pageSize, Direction direction)
     {
-        TotalPageCount = totalPageCount;
+        ArgumentOutOfRangeException.ThrowIfLessThan(page, 1);
+        ArgumentOutOfRangeException.ThrowIfNegative(pageSize);
+
+        Page = page;
         PageSize = pageSize;
-        TotalPostsCount = totalPostsCount;
-        Items = items;
+        Direction = direction;
     }
 }
+
+public enum Direction { Asc, Desc }
 
 public static class PagedListViewModel
 {
