@@ -2,6 +2,7 @@
 using Authentication.Contract.Events;
 using Authentication.Domain.Entities;
 using Authentication.Service.Models;
+using Infrastructure.Extensions;
 using Infrastructure.Services;
 using Microsoft.EntityFrameworkCore;
 using Shared.Models;
@@ -21,12 +22,17 @@ internal class DefaultAuthService : IAuthService
     private readonly ICurrentUserService _userSession;
     private readonly ICacheService _cacheService;
 
-    public DefaultAuthService(IReadWriteRepository<IAuthEntity> context, ITokenService tokenService, ICurrentUserService userSession, ICacheService cacheService)
+    private readonly IDateTimeManager _dateTimeManager;
+    private readonly IGuidManager guidManager;
+
+    public DefaultAuthService(IReadWriteRepository<IAuthEntity> context, ITokenService tokenService, ICurrentUserService userSession, ICacheService cacheService, IDateTimeManager dateTimeManager, IGuidManager guidManager)
     {
         _context = context;
         _tokenService = tokenService;
         _userSession = userSession;
         _cacheService = cacheService;
+        _dateTimeManager = dateTimeManager;
+        this.guidManager = guidManager;
     }
 
     public async Task<Result<AuthCodeResponse>> Authenticate(LoginPasswordModel loginModel)
@@ -76,7 +82,7 @@ internal class DefaultAuthService : IAuthService
                 Code = authCode,
                 UserId = user.Id,
                 ClientId = client.ClientId,
-                ExpiresAt = DateTime.UtcNow.AddMinutes(10)
+                ExpiresAt = _dateTimeManager.UtcNow().DateTime.AddMinutes(10)
             }, TimeSpan.FromMinutes(10));
 
             return Result<AuthCodeResponse>.Success(new AuthCodeResponse { AuthCode = authCode });
@@ -98,8 +104,8 @@ internal class DefaultAuthService : IAuthService
             return Result.Failure(new Error("400", "Пользователь с таким логином уже существует"));
         }
 
-        var userId = Guid.NewGuid();
-        var createdAt = DateTimeService.Now();
+        var userId = guidManager.GetNewGuid();
+        var createdAt = _dateTimeManager.UtcNow();
 
         var user = new AppUser
         {
@@ -198,7 +204,7 @@ internal class DefaultAuthService : IAuthService
 
     public async Task<Result<UserModel>> GetCurrentUserAsync(string? token)
     {
-        var now = DateTimeService.Now();
+        var now = _dateTimeManager.UtcNow();
         var tokenRepr = token == null ? null : _tokenService.GetTokenRepresentation(token);
         if (tokenRepr == null || tokenRepr != null && (tokenRepr.IsFailure || tokenRepr?.Value?.ExpiredAt <= now))
             return UserModel.AnonymousUser();

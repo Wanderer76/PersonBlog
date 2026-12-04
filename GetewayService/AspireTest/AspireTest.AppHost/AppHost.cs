@@ -106,4 +106,6 @@ builder.AddProject<Projects.Gateway_API>("gateway")
     .WaitFor(notificationService, WaitBehavior.WaitOnResourceUnavailable)
     .WaitFor(blogService, WaitBehavior.WaitOnResourceUnavailable);
 
+builder.AddProject<Projects.ChatService_API>("chatservice-api");
+
 builder.Build().Run();

@@ -14,6 +14,7 @@
     <ProjectReference Include="..\..\..\AuthService\AuthenticationApplication\AuthenticationApplication.csproj" />
     <ProjectReference Include="..\..\..\BlogService\Blog.API\Blog.API.csproj" />
     <ProjectReference Include="..\..\..\BlogService\VideoProcessing.Cli\VideoProcessing.Cli.csproj" />
+    <ProjectReference Include="..\..\..\ChatService\ChatService.API\ChatService.API.csproj" />
     <ProjectReference Include="..\..\..\CommentService\Comments.API\Comments.API.csproj" />
     <ProjectReference Include="..\..\..\ConferenceService\Conference.API\Conference.API.csproj" />
     <ProjectReference Include="..\..\..\MusicRecommendationService\MusicRecommendation.API\MusicRecommendation.API.csproj" />

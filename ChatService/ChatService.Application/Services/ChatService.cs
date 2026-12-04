@@ -17,13 +17,18 @@ public class ChatService(
     IGuidManager guidManager,
     IDateTimeManager dateTimeManager)
 {
-    private const int DefaultPageSize = 20;
-
     public async Task<Result<CreateChatResponse>> CreateChat(CreateUserChatRequest createChatRequest, CancellationToken cancellationToken = default)
     {
         if (createChatRequest.Title.IsNullOrWhiteSpace())
         {
             return new Error("title", "");
+        }
+
+        var currentUser = await currentUserService.GetCurrentUserAsync();
+
+        if (createChatRequest.Member.UserId == currentUser.UserId)
+        {
+            return new Error("member.userId", "");
         }
 
         var creatorResponse = await profileHttpClient.GetMyProfileAsync(cancellationToken);
@@ -33,7 +38,7 @@ public class ChatService(
 
         var creator = creatorResponse.Value;
 
-        var profile = await profileHttpClient.GetProfileByUserIdAsync(createChatRequest.Member.UserId);
+        var profile = await profileHttpClient.GetProfileByUserIdAsync(createChatRequest.Member.UserId, cancellationToken);
 
         if (profile == null)
         {
@@ -42,11 +47,7 @@ public class ChatService(
 
         var members = new ChatParticipant[] { new(creator.UserId, true, creator.Name), new(profile.UserId, false, profile.Name) };
 
-        var chat = ChatEntity.Create(
-            guidManager,
-            createChatRequest.Title,
-            dateTimeManager.UtcNow(),
-            members);
+        var chat = ChatEntity.Create(guidManager, createChatRequest.Title, dateTimeManager.UtcNow(), members);
 
         if (chat.IsSuccess)
         {
@@ -76,13 +77,8 @@ public class ChatService(
         }
     }
 
-    public async Task<Result<ChatPageViewModel<ChatListItem>>> GetUserChatListPaged(int page, int pageSize, CancellationToken cancellationToken = default)
+    public async Task<Result<ChatPageViewModel<ChatListItem>>> GetUserChatListPaged(PageRequest page, CancellationToken cancellationToken = default)
     {
-        if (page <= 0 || pageSize < 0)
-        {
-            return Result<ChatPageViewModel<ChatListItem>>.Failure(new Error("Bad pagination"));
-        }
-
         var user = await currentUserService.GetCurrentUserAsync();
         var totalCount = await repository.Get<ChatMemberLink>()
             .Where(x => x.ChatMemberId == user.UserId)
@@ -108,8 +104,8 @@ public class ChatService(
                 .First(),
             })
             .OrderByDescending(x => x.LastMessage.CreatedAt)
-            .Skip((page - 1) * pageSize)
-            .Take(pageSize)
+            .Skip((page.Page - 1) * page.PageSize)
+            .Take(page.PageSize)
             .ToListAsync(cancellationToken);
 
         var items = chatList
@@ -121,7 +117,7 @@ public class ChatService(
                 )
             );
 
-        return new ChatPageViewModel<ChatListItem>((int)Math.Ceiling((double)totalCount / pageSize), pageSize, page, items.ToList());
+        return new ChatPageViewModel<ChatListItem>((int)Math.Ceiling((double)totalCount / page.PageSize), page.PageSize, page.Page, items.ToList());
     }
 
     public async Task<Result<ChatItemViewModel>> GetChatItem(Guid id, CancellationToken cancellationToken = default)
@@ -140,7 +136,6 @@ public class ChatService(
         var chat = await repository.Get<ChatEntity>()
             .Where(x => x.Id == id)
             .Include(x => x.ChatMembers)
-            .Include(x => x.Messages.OrderBy(x => x.CreatedAt).Take(DefaultPageSize))
             .FirstOrDefaultAsync(cancellationToken);
 
         if (chat == null)
@@ -156,12 +151,7 @@ public class ChatService(
             chat.ChatMembers.Select(x =>
             {
                 var profile = membersProfile.FirstOrDefault(m => m.UserId == x.ChatMemberId);
-                return new ChatMemberItem(
-                                profile?.Name,
-                                x.ChatMemberId,
-                                profile?.PhotoUrl,
-                                profile?.ProfileState
-                            );
+                return new ChatMemberItem(profile?.Name,x.ChatMemberId,profile?.PhotoUrl,profile?.ProfileState);
             }).ToList()
         );
         return result;
@@ -176,10 +166,4 @@ public record ChatMemberItem(string? Name, Guid UserId, string? PhotoUrl, Profil
 public record ChatItemViewModel(string Title, int MembersCount, List<ChatMemberItem> Members);
 public record ChatListItem(Guid Id, string Title, ChatListItemMessage LastMessage);
 public record ChatListItemMessage(Guid Id, string Text, DateTimeOffset CreatedAt, bool IsViewed);
-
-public record ChatPageViewModel<T>(
-    int TotalPageCount,
-    int PageSize,
-    int Page,
-    IReadOnlyList<T> Items
-    );
+public record ChatPageViewModel<T>(int TotalPageCount, int PageSize, int Page, IReadOnlyList<T> Items);

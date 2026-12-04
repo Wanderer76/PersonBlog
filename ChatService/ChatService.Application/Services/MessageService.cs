@@ -20,12 +20,7 @@ public sealed class MessageService(
 {
     public async Task<Result<PagedListViewModel<DetailMessageItem>>> GetChatMessagesPagedAsync(Guid chatId, PageRequest pageRequest, CancellationToken cancellationToken = default)
     {
-        if (!await hasCurrentUserChat.CheckAsync(chatId, cancellationToken))
-        {
-            return new Error("chatId", "NoAccess");
-        }
-
-        if(await repository.Get<ChatEntity>().AnyAsync(x=>x.Id==chatId && x.IsDelete == false))
+        if (!await hasCurrentUserChat.CheckAsync(chatId, cancellationToken) || await repository.Get<ChatEntity>().AnyAsync(x => x.Id == chatId && x.IsDelete, cancellationToken))
         {
             return new Error("chatId", "NoAccess");
         }
@@ -70,45 +65,35 @@ public sealed class MessageService(
         }
 
         var currentUser = await currentUserService.GetCurrentUserAsync();
-
         var messageId = guidManager.GetNewGuid();
-
         var files = new List<MessageFile>(createMessage.Files.Count);
+        
         try
         {
             foreach (var file in createMessage.Files)
             {
-
                 var messageFile = await chatFileStorage.PutFileAsync(createMessage.ChatId, messageId, file, cancellationToken);
                 files.Add(messageFile);
-
             }
-            var message = ChatMessage.CreateUserMessage(
-                messageId,
-                currentUser.UserId,
-                dateTimeManager.UtcNow(),
-                createMessage.ChatId,
-                createMessage.Text,
-                files
-                );
+
+            var message = ChatMessage.CreateUserMessage(messageId, currentUser.UserId, dateTimeManager.UtcNow(), createMessage.ChatId, createMessage.Text, files);
+
             if (message.IsFailure)
                 return Result<DetailMessageItem>.Failure(message.Errors);
 
             repository.Add(message.Value);
-
             await repository.SaveChangesAsync();
             return message.Value.ToDetailMessageItem(currentUser.UserId);
-
         }
+
         catch (Exception ex)
         {
             foreach (var item in files)
             {
                 await chatFileStorage.RemoveFileAsync(createMessage.ChatId, item.ObjectName, cancellationToken);
             }
-            return new Error("");
+            return new Error(nameof(createMessage.ChatId), ex.Message);
         }
-
     }
 }
 

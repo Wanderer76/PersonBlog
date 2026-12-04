@@ -1,11 +1,7 @@
 ﻿using ChatService.Domain.Entities;
 using Infrastructure.Models;
 using Infrastructure.Services;
-using Shared.Models;
 using Shared.Services;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace ChatService.Application.Interfaces;
 

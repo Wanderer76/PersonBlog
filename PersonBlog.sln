@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 18
-VisualStudioVersion = 18.9.12128.139 oobstable
+VisualStudioVersion = 18.9.12128.139
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Элементы решения", "Элементы решения", "{46B45E6F-2994-42A8-9FEB-69C8D854785E}"
 	ProjectSection(SolutionItems) = preProject
@@ -207,6 +207,8 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Profile.Contract", "ProfileService\Profile.Contract\Profile.Contract.csproj", "{BA63A1D4-9481-42BB-82DF-625A728D4F90}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ChatServiceTests", "Tests\ChatServiceTests\ChatServiceTests.csproj", "{EB199610-37E2-4742-9301-6968A2FB2D60}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ChatService.API", "ChatService\ChatService.API\ChatService.API.csproj", "{FE242283-3172-C68B-EFB3-AB94967C897F}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -554,6 +556,10 @@ Global
 		{EB199610-37E2-4742-9301-6968A2FB2D60}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{EB199610-37E2-4742-9301-6968A2FB2D60}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{EB199610-37E2-4742-9301-6968A2FB2D60}.Release|Any CPU.Build.0 = Release|Any CPU
+		{FE242283-3172-C68B-EFB3-AB94967C897F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{FE242283-3172-C68B-EFB3-AB94967C897F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{FE242283-3172-C68B-EFB3-AB94967C897F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{FE242283-3172-C68B-EFB3-AB94967C897F}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -644,6 +650,7 @@ Global
 		{8FEEF137-0DA4-4BA4-0FA5-2663BD67C01D} = {64555DDD-2B9E-4490-B949-1F9871847200}
 		{BA63A1D4-9481-42BB-82DF-625A728D4F90} = {96D77ACD-07C9-4B1C-9917-3FE2B715C042}
 		{EB199610-37E2-4742-9301-6968A2FB2D60} = {F73ED5B6-7823-44EA-84D9-3AFCB788A9C7}
+		{FE242283-3172-C68B-EFB3-AB94967C897F} = {64555DDD-2B9E-4490-B949-1F9871847200}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {11F13EE8-A0AE-48E4-BDD8-1661E47D9784}
