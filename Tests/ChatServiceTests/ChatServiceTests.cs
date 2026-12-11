@@ -10,7 +10,7 @@ using Shared.Models;
 using Shared.Persistence;
 using Shared.Services;
 using Shared.Utils;
-using Service = ChatService.Application.Services.ChatService;
+using Service = ChatService.Application.Services.DefaultChatService;
 
 namespace ChatServiceTests;
 

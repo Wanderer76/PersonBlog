@@ -210,6 +210,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ChatServiceTests", "Tests\C
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ChatService.API", "ChatService\ChatService.API\ChatService.API.csproj", "{FE242283-3172-C68B-EFB3-AB94967C897F}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ChatService.Persistence", "ChatService\ChatService.Persistence\ChatService.Persistence.csproj", "{7508888D-B9BA-476A-AD7F-61DFF8524CC2}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -560,6 +562,10 @@ Global
 		{FE242283-3172-C68B-EFB3-AB94967C897F}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{FE242283-3172-C68B-EFB3-AB94967C897F}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{FE242283-3172-C68B-EFB3-AB94967C897F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7508888D-B9BA-476A-AD7F-61DFF8524CC2}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7508888D-B9BA-476A-AD7F-61DFF8524CC2}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7508888D-B9BA-476A-AD7F-61DFF8524CC2}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7508888D-B9BA-476A-AD7F-61DFF8524CC2}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -651,6 +657,7 @@ Global
 		{BA63A1D4-9481-42BB-82DF-625A728D4F90} = {96D77ACD-07C9-4B1C-9917-3FE2B715C042}
 		{EB199610-37E2-4742-9301-6968A2FB2D60} = {F73ED5B6-7823-44EA-84D9-3AFCB788A9C7}
 		{FE242283-3172-C68B-EFB3-AB94967C897F} = {64555DDD-2B9E-4490-B949-1F9871847200}
+		{7508888D-B9BA-476A-AD7F-61DFF8524CC2} = {64555DDD-2B9E-4490-B949-1F9871847200}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {11F13EE8-A0AE-48E4-BDD8-1661E47D9784}

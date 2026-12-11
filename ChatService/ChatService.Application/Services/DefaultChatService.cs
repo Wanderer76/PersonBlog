@@ -10,7 +10,7 @@ using Shared.Utils;
 
 namespace ChatService.Application.Services;
 
-public class ChatService(
+public class DefaultChatService(
     ICurrentUserService currentUserService,
     IReadWriteRepository<IChatEntity> repository,
     IProfileContractService profileHttpClient,

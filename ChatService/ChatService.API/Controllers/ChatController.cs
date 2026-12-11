@@ -10,7 +10,7 @@ namespace ChatService.API.Controllers;
 [AuthFilter(Roles.User)]
 public class ChatController(
     ILogger<BaseApiController> logger,
-    ChatService.Application.Services.ChatService chatService
+    DefaultChatService chatService
     ) : BaseApiController(logger)
 {
 
@@ -24,7 +24,6 @@ public class ChatController(
     [HttpGet("item/{id:guid}")]
     public async Task<IActionResult> GetChatDetail(Guid id, CancellationToken cancellationToken)
     {
-
         return Ok(await chatService.GetChatItem(id, cancellationToken));
     }
 
