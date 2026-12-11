@@ -13,7 +13,7 @@ services:
       - backend
   minio:
     container_name: fileStorage
-    image: minio/minio
+    image: minio
     command: server /data --console-address :9001
     ports:
       - "9000:9000"

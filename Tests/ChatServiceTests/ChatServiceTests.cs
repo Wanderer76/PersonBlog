@@ -135,17 +135,12 @@ public sealed class ChatServiceTests
     }
 
     [Theory]
-    [InlineData(-1, 20)]
-    [InlineData(0, 20)]
-    [InlineData(1, -1)]
-    public async Task GetUserChatListPaged_rejects_invalid_pagination(int page, int pageSize)
+    [InlineData(-1, 20, "page")]
+    [InlineData(0, 20, "page")]
+    [InlineData(1, -1, "pageSize")]
+    public void PageRequest_rejects_invalid_pagination(int page, int pageSize, string parameter)
     {
-        await using var fixture = new Fixture();
-
-        var result = await fixture.Service.GetUserChatListPaged(page, pageSize);
-
-        Assert.True(result.IsFailure);
-        Assert.Equal(0, fixture.CurrentUser.Calls);
+        Assert.Throws<ArgumentOutOfRangeException>(parameter, () => new PageRequest(page, pageSize, Direction.Desc));
     }
 
     [Theory]
@@ -158,7 +153,7 @@ public sealed class ChatServiceTests
             fixture.Context.Add(CreateChat($"Chat {i}", Now.AddMinutes(i), OwnerId, MemberId));
         await fixture.SaveSeedAsync();
 
-        var result = await fixture.Service.GetUserChatListPaged(1, 0);
+        var result = await fixture.Service.GetUserChatListPaged(new(1, 0, Direction.Desc));
 
         Assert.True(result.IsSuccess);
         Assert.Empty(result.Value.Items);
@@ -181,7 +176,7 @@ public sealed class ChatServiceTests
             fixture.Context.Add(CreateChat($"Chat {i}", Now.AddMinutes(i), OwnerId, MemberId));
         await fixture.SaveSeedAsync();
 
-        var result = await fixture.Service.GetUserChatListPaged(page, size);
+        var result = await fixture.Service.GetUserChatListPaged(new(page, size, Direction.Desc));
 
         Assert.True(result.IsSuccess);
         Assert.Equal(expectedItems, result.Value.Items.Count);
@@ -202,8 +197,8 @@ public sealed class ChatServiceTests
             CreateChat("Foreign", Now.AddDays(1), MemberId, StrangerId));
         await fixture.SaveSeedAsync();
 
-        var first = await fixture.Service.GetUserChatListPaged(1, 2);
-        var second = await fixture.Service.GetUserChatListPaged(2, 2);
+        var first = await fixture.Service.GetUserChatListPaged(new(1, 2, Direction.Desc));
+        var second = await fixture.Service.GetUserChatListPaged(new(2, 2, Direction.Desc));
 
         Assert.True(first.IsSuccess);
         Assert.True(second.IsSuccess);
@@ -226,7 +221,7 @@ public sealed class ChatServiceTests
         fixture.Context.Add(chat);
         await fixture.SaveSeedAsync();
 
-        var result = await fixture.Service.GetUserChatListPaged(1, 20);
+        var result = await fixture.Service.GetUserChatListPaged(new(1, 20, Direction.Desc));
 
         Assert.True(result.IsSuccess);
         var item = Assert.Single(result.Value.Items);
@@ -246,7 +241,7 @@ public sealed class ChatServiceTests
         var systemId = chat.Messages.Single(x => x.MessageType == MessageType.TechMessage).Id;
         await fixture.SaveSeedAsync();
 
-        var result = await fixture.Service.GetUserChatListPaged(1, 20);
+        var result = await fixture.Service.GetUserChatListPaged(new(1, 20, Direction.Desc));
 
         Assert.True(result.IsSuccess);
         Assert.Equal(systemId, Assert.Single(result.Value.Items).LastMessage.Id);
@@ -320,7 +315,6 @@ public sealed class ChatServiceTests
     {
         public ChatTestDbContext Context { get; } = new();
         public StubProfiles Profiles { get; } = new();
-        public StubCurrentUser CurrentUser { get; } = new();
         public Service Service { get; }
 
         public Fixture()
@@ -328,7 +322,7 @@ public sealed class ChatServiceTests
             var repository = new DefaultRepository<ChatTestDbContext, IChatEntity>(
                 new DefaultReadRepository<ChatTestDbContext, IChatEntity>(Context),
                 new DefaultWriteRepository<ChatTestDbContext, IChatEntity>(Context));
-            Service = new(CurrentUser, repository, Profiles, new GuidService(), new FixedClock());
+            Service = new(new StubCurrentUser(), repository, Profiles, new GuidService(), new FixedClock());
         }
 
         public async Task SaveSeedAsync()
@@ -362,13 +356,8 @@ public sealed class ChatServiceTests
 
     private sealed class StubCurrentUser : ICurrentUserService
     {
-        public int Calls { get; private set; }
-
-        public Task<UserModel> GetCurrentUserAsync()
-        {
-            Calls++;
-            return Task.FromResult(new UserModel(OwnerId, "owner", null, Guid.Empty, []));
-        }
+        public Task<UserModel> GetCurrentUserAsync() =>
+            Task.FromResult(new UserModel(OwnerId, "owner", null, Guid.Empty, []));
     }
 
     private sealed class FixedClock : IDateTimeManager
