@@ -5,6 +5,7 @@ using Infrastructure.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Shared.Models;
+using System.Net.Http.Headers;
 
 namespace AuthenticationApplication.Controllers;
 
@@ -58,7 +59,10 @@ public class AuthController : BaseApiController
     [HttpGet("/me")]
     public async Task<ActionResult<UserModel>> GetCurrentUser()
     {
-        var token = HttpContext.Request.Headers.Authorization.FirstOrDefault()?["Bearer ".Length..];
+        var token = AuthenticationHeaderValue.TryParse(Request.Headers.Authorization.FirstOrDefault(), out var header) &&
+            string.Equals(header.Scheme, "Bearer", StringComparison.OrdinalIgnoreCase)
+            ? header.Parameter
+            : null;
         return Ok(await _authService.GetCurrentUserAsync(token));
     }
 

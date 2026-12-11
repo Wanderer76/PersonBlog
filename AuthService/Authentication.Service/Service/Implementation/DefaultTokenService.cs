@@ -109,7 +109,6 @@ internal sealed class DefaultTokenService : ITokenService
     {
         var (access, refresh) = CreateTokenForUser(user);
 
-        var tokenId = claims.ContainsKey(AppClaimTypes.Id) ? Guid.Parse(claims[AppClaimTypes.Id]) : Guid.Empty;
         var contextType = claims.GetValueOrDefault(Shared.Models.ContextClaimTypes.Type);
         var contextId = claims.TryGetValue(Shared.Models.ContextClaimTypes.Id, out var contextIdValue)
             ? Guid.Parse(contextIdValue)
@@ -137,7 +136,7 @@ internal sealed class DefaultTokenService : ITokenService
 
         var refreshModel = new TokenModel
         {
-            Id = tokenId,
+            Id = refresh.Id,
             CreatedAt = refresh.CreatedAt,
             ExpiredAt = refresh.ExpiredAt,
             ContextType = contextType,

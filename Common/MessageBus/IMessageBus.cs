@@ -5,8 +5,6 @@ namespace MessageBus;
 
 public interface IMessagePublish : IHave<IRequestClient>
 {
-    //[Obsolete("Неудачное решение",true)]
-    //Task PublishAsync<T>(string exchangeName, string routingKey, T message, MessageProperty? cfg = null);
     Task PublishAsync<T>(BaseEvent<T> message, MessageProperty? cfg = null);
     Task PublishAsync(BaseEvent message, MessageProperty? cfg = null);
 }

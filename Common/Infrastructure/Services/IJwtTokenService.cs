@@ -14,6 +14,21 @@ public interface IJwtTokenService
 
 internal sealed class DefauleJWtTokenService : IJwtTokenService
 {
+    private static readonly TokenValidationParameters ValidationParameters = new()
+    {
+        RequireSignedTokens = true,
+        ValidateIssuerSigningKey = true,
+        IssuerSigningKey = AuthOptions.GetSymmetricSecurityKey(),
+        ValidAlgorithms = [SecurityAlgorithms.HmacSha256],
+        ValidateIssuer = true,
+        ValidIssuer = AuthOptions.ISSUER,
+        ValidateAudience = true,
+        ValidAudience = AuthOptions.AUDIENCE,
+        RequireExpirationTime = true,
+        ValidateLifetime = true,
+        ClockSkew = TimeSpan.Zero
+    };
+
     public (string Access, string Refresh) GetJwtTokens(TokenModel access, TokenModel refresh)
     {
         var accessClaims = new List<Claim>
@@ -66,37 +81,47 @@ internal sealed class DefauleJWtTokenService : IJwtTokenService
     public Result<TokenModel> GetTokenModel(string token)
     {
         var handler = new JwtSecurityTokenHandler();
-        if (handler.CanReadToken(token))
+        if (!handler.CanReadToken(token))
+            return new Error("cannot read token");
+
+        JwtSecurityToken jwtToken;
+        try
         {
-            if (handler.ReadToken(token) is not JwtSecurityToken jwtToken)
-            {
-                return Result<TokenModel>.Failure(new Error("cannot read token"));
-            }
-
-            var contextType = jwtToken.Claims.FirstOrDefault(x => x.Type == ContextClaimTypes.Type)?.Value;
-            var contextIdValue = jwtToken.Claims.FirstOrDefault(x => x.Type == ContextClaimTypes.Id)?.Value;
-            var legacyBlogIdValue = jwtToken.Claims.FirstOrDefault(x => x.Type == AppClaimTypes.BlogId)?.Value;
-            var contextId = Guid.TryParse(contextIdValue, out var parsedContextId)
-                ? parsedContextId
-                : Guid.TryParse(legacyBlogIdValue, out var parsedBlogId)
-                    ? parsedBlogId
-                    : Guid.Empty;
-
-            if (string.IsNullOrWhiteSpace(contextType) && contextId != Guid.Empty)
-                contextType = UserContextTypes.Blog;
-
-            return new TokenModel
-            {
-                Id = Guid.Parse(jwtToken.Claims.First(x => x.Type == AppClaimTypes.Id).Value),
-                RoleId = Guid.Parse(jwtToken.Claims.First(x => x.Type == AppClaimTypes.RoleId).Value),
-                UserId = Guid.Parse(jwtToken.Claims.First(x => x.Type == AppClaimTypes.UserId).Value),
-                Type = jwtToken.Claims.First(x => x.Type == AppClaimTypes.Type).Value,
-                ExpiredAt = DateTimeOffset.FromUnixTimeSeconds(long.Parse(jwtToken.Claims.First(x => x.Type == "exp").Value)).ToUniversalTime(),
-                Login = jwtToken.Claims.FirstOrDefault(s => s.Type == AppClaimTypes.Login)!.Value,
-                ContextType = contextType,
-                ContextId = contextId
-            };
+            handler.ValidateToken(token, ValidationParameters, out var validatedToken);
+            jwtToken = (JwtSecurityToken)validatedToken;
         }
-        return Result<TokenModel>.Failure(new Error("", "cannot read token"));
+        catch (Exception ex) when (ex is SecurityTokenException or ArgumentException)
+        {
+            return new Error("invalid token");
+        }
+
+        var login = jwtToken.Payload.GetValueOrDefault(AppClaimTypes.Login) as string;
+        var type = jwtToken.Payload.GetValueOrDefault(AppClaimTypes.Type) as string;
+        if (string.IsNullOrWhiteSpace(login) || string.IsNullOrWhiteSpace(type) ||
+            !Guid.TryParse(jwtToken.Payload.GetValueOrDefault(AppClaimTypes.Id) as string, out var id) ||
+            !Guid.TryParse(jwtToken.Payload.GetValueOrDefault(AppClaimTypes.RoleId) as string, out var roleId) ||
+            !Guid.TryParse(jwtToken.Payload.GetValueOrDefault(AppClaimTypes.UserId) as string, out var userId))
+        {
+            return new Error("invalid token");
+        }
+
+        var contextType = jwtToken.Payload.GetValueOrDefault(ContextClaimTypes.Type) as string;
+        if (!Guid.TryParse(jwtToken.Payload.GetValueOrDefault(ContextClaimTypes.Id) as string, out var contextId))
+            Guid.TryParse(jwtToken.Payload.GetValueOrDefault(AppClaimTypes.BlogId) as string, out contextId);
+
+        if (string.IsNullOrWhiteSpace(contextType) && contextId != Guid.Empty)
+            contextType = UserContextTypes.Blog;
+
+        return new TokenModel
+        {
+            Id = id,
+            RoleId = roleId,
+            UserId = userId,
+            Type = type,
+            ExpiredAt = jwtToken.ValidTo,
+            Login = login,
+            ContextType = contextType,
+            ContextId = contextId
+        };
     }
 }

@@ -157,29 +157,28 @@ internal class DefaultAuthService : IAuthService
         if (tokenModel.IsFailure)
             return Result<AuthResponse>.Failure(tokenModel.Errors![0]);
 
-        if (tokenModel.Value.Type != TokenTypes.Refresh)
+        var token = tokenModel.Value;
+        if (token.Type != TokenTypes.Refresh)
         {
             return new Error("Не верный тип токена");
         }
 
-        var userId = tokenModel.Value.UserId;
+        var now = _dateTimeManager.UtcNow();
+        if (token.Id == Guid.Empty || token.ExpiredAt <= now)
+            return new Error("Время сессии закончено");
 
         var currentRefreshToken = await _context.Get<Token>()
-            .Where(x => x.AppUserId == userId)
-            .Where(x => x.TokenType == TokenTypes.Refresh)
-            .FirstOrDefaultAsync();
+            .FirstOrDefaultAsync(x => x.Id == token.Id &&
+                x.AppUserId == token.UserId && x.TokenType == TokenTypes.Refresh && x.ExpiredAt > now);
 
         if (currentRefreshToken == null)
         {
             return new Error("Время сессии закончено");
         }
-        await _tokenService.ClearUserToken(refreshToken);
-
         var user = await _context.Get<AppUser>()
             .Include(x => x.AppUserRoles)
             .Include(x => x.UserContexts)
-            .Where(x => x.Id == userId)
-            .FirstAsync();
+            .FirstOrDefaultAsync(x => x.Id == token.UserId);
 
         if (user == null)
         {
@@ -187,7 +186,18 @@ internal class DefaultAuthService : IAuthService
         }
 
         var context = GetDefaultContext(user);
+        _context.Remove(currentRefreshToken);
         var response = await _tokenService.GenerateTokenAsync(user);
+        try
+        {
+            // EF сохраняет удаление использованного токена и новую пару в одной транзакции.
+            await _context.SaveChangesAsync();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return new Error("Время сессии закончено");
+        }
+
         await _cacheService.SetCachedDataAsync(
             new SessionKey(user.Id),
             new UserModel(
@@ -198,7 +208,6 @@ internal class DefaultAuthService : IAuthService
                 context?.ContextId ?? Guid.Empty,
                 user.AppUserRoles.Select(x => x.UserRoleId).ToList()),
             TimeSpan.FromDays(10));
-        await _context.SaveChangesAsync();
         return response;
     }
 
@@ -206,10 +215,12 @@ internal class DefaultAuthService : IAuthService
     {
         var now = _dateTimeManager.UtcNow();
         var tokenRepr = token == null ? null : _tokenService.GetTokenRepresentation(token);
-        if (tokenRepr == null || tokenRepr != null && (tokenRepr.IsFailure || tokenRepr?.Value?.ExpiredAt <= now))
+        if (tokenRepr == null || tokenRepr.IsFailure)
             return UserModel.AnonymousUser();
 
-        var tokenData = tokenRepr!.Value;
+        var tokenData = tokenRepr.Value;
+        if (tokenData.Type != TokenTypes.Access || tokenData.ExpiredAt <= now)
+            return UserModel.AnonymousUser();
 
         var userRoles = await _context.Get<AppUserRole>()
             .Where(x => x.AppUserId == tokenData.UserId)
