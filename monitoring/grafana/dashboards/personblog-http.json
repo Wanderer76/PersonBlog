@@ -1,0 +1,833 @@
+{
+  "uid": "personblog-http",
+  "title": "PersonBlog — HTTP-запросы и ошибки",
+  "tags": [
+    "PersonBlog"
+  ],
+  "schemaVersion": 41,
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
+  "refresh": "30s",
+  "links": [
+    {
+      "type": "link",
+      "title": "Состояние сервисов",
+      "url": "/d/personblog-services",
+      "keepTime": true,
+      "includeVars": false
+    },
+    {
+      "type": "link",
+      "title": "Среда выполнения .NET",
+      "url": "/d/personblog-runtime",
+      "keepTime": true,
+      "includeVars": false
+    },
+    {
+      "type": "link",
+      "title": "Все метрики",
+      "url": "/d/personblog-metrics",
+      "keepTime": true,
+      "includeVars": false
+    },
+    {
+      "type": "link",
+      "title": "Журнал HTTP-ошибок",
+      "url": "/d/personblog-http-errors",
+      "keepTime": true,
+      "includeVars": false
+    }
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "service",
+        "label": "Сервис",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "personblog-metrics"
+        },
+        "definition": "label_values(service_name)",
+        "query": {
+          "query": "label_values(service_name)",
+          "refId": "service"
+        },
+        "refresh": 2,
+        "sort": 1,
+        "multi": true,
+        "includeAll": true,
+        "allValue": ".*",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        }
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Входящие запросы",
+      "description": "Частота HTTP-запросов по сервисам.",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "personblog-metrics"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "custom": {
+            "spanNulls": false,
+            "showPoints": "auto"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "placement": "bottom",
+          "displayMode": "list"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "expr": "sum by (service_name) (rate(http_server_request_duration_count{service_name=~\"${service:regex}\"}[$__rate_interval]))",
+          "legendFormat": "{{service_name}}",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "personblog-metrics"
+          },
+          "editorMode": "code",
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Коды ответов",
+      "description": "Частота ответов по сервису и HTTP-коду.",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "personblog-metrics"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "custom": {
+            "spanNulls": false,
+            "showPoints": "auto"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "placement": "bottom",
+          "displayMode": "list"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "expr": "sum by (service_name, http_response_status_code) (rate(http_server_request_duration_count{service_name=~\"${service:regex}\"}[$__rate_interval]))",
+          "legendFormat": "{{service_name}} · {{http_response_status_code}}",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "personblog-metrics"
+          },
+          "editorMode": "code",
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Ошибки клиента 4xx",
+      "description": "Частота ответов HTTP 400–499.",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "personblog-metrics"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "custom": {
+            "spanNulls": false,
+            "showPoints": "auto"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "placement": "bottom",
+          "displayMode": "list"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "expr": "(sum by (service_name) (rate(http_server_request_duration_count{service_name=~\"${service:regex}\",http_response_status_code=~\"4..\"}[$__rate_interval])) or on (service_name) (sum by (service_name) (rate(http_server_request_duration_count{service_name=~\"${service:regex}\"}[$__rate_interval])) * 0))",
+          "legendFormat": "{{service_name}}",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "personblog-metrics"
+          },
+          "editorMode": "code",
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Ошибки сервера 5xx",
+      "description": "Частота ответов HTTP 500–599.",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "personblog-metrics"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "custom": {
+            "spanNulls": false,
+            "showPoints": "auto"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "placement": "bottom",
+          "displayMode": "list"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "expr": "(sum by (service_name) (rate(http_server_request_duration_count{service_name=~\"${service:regex}\",http_response_status_code=~\"5..\"}[$__rate_interval])) or on (service_name) (sum by (service_name) (rate(http_server_request_duration_count{service_name=~\"${service:regex}\"}[$__rate_interval])) * 0))",
+          "legendFormat": "{{service_name}}",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "personblog-metrics"
+          },
+          "editorMode": "code",
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Доля ошибок",
+      "description": "4xx и 5xx как процент входящих запросов. При отсутствии трафика процент не рассчитывается.",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "personblog-metrics"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "custom": {
+            "spanNulls": false,
+            "showPoints": "auto"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "placement": "bottom",
+          "displayMode": "list"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "expr": "100 * (sum by (service_name) (rate(http_server_request_duration_count{service_name=~\"${service:regex}\",http_response_status_code=~\"4..\"}[$__rate_interval])) or on (service_name) (sum by (service_name) (rate(http_server_request_duration_count{service_name=~\"${service:regex}\"}[$__rate_interval])) * 0)) / (sum by (service_name) (rate(http_server_request_duration_count{service_name=~\"${service:regex}\"}[$__rate_interval])) > 0)",
+          "legendFormat": "{{service_name}} · 4xx",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "personblog-metrics"
+          },
+          "editorMode": "code",
+          "range": true
+        },
+        {
+          "expr": "100 * (sum by (service_name) (rate(http_server_request_duration_count{service_name=~\"${service:regex}\",http_response_status_code=~\"5..\"}[$__rate_interval])) or on (service_name) (sum by (service_name) (rate(http_server_request_duration_count{service_name=~\"${service:regex}\"}[$__rate_interval])) * 0)) / (sum by (service_name) (rate(http_server_request_duration_count{service_name=~\"${service:regex}\"}[$__rate_interval])) > 0)",
+          "legendFormat": "{{service_name}} · 5xx",
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "personblog-metrics"
+          },
+          "editorMode": "code",
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Входящие запросы в работе",
+      "description": "Количество запросов, которые сервисы обрабатывают в данный момент.",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "personblog-metrics"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "spanNulls": false,
+            "showPoints": "auto"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "placement": "bottom",
+          "displayMode": "list"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "expr": "sum by (service_name) (http_server_active_requests{service_name=~\"${service:regex}\"})",
+          "legendFormat": "{{service_name}}",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "personblog-metrics"
+          },
+          "editorMode": "code",
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Маршруты с ошибками за выбранный период",
+      "description": "Нажмите на число ошибок, чтобы открыть журналы сервиса с выбранным методом и кодом ответа.",
+      "type": "table",
+      "gridPos": {
+        "x": 0,
+        "y": 24,
+        "w": 24,
+        "h": 9
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "personblog-metrics"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Ошибки"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Открыть логи HTTP-ошибок",
+                    "url": "/d/personblog-http-errors?${__url_time_range}&var-service=${__data.fields[\"Сервис\"]:percentencode}&var-http_method=${__data.fields[\"Метод\"]:percentencode}&var-status=${__data.fields[\"Код\"]:percentencode}"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "sortBy": [
+          {
+            "displayName": "Ошибки",
+            "desc": true
+          }
+        ]
+      },
+      "targets": [
+        {
+          "expr": "topk(20, sum by (service_name, http_request_method, http_route, http_response_status_code) (increase(http_server_request_duration_count{service_name=~\"${service:regex}\",http_response_status_code=~\"[45]..\"}[$__range])) > 0)",
+          "legendFormat": "__auto",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "personblog-metrics"
+          },
+          "editorMode": "code",
+          "range": false,
+          "format": "table",
+          "instant": true
+        }
+      ],
+      "transformations": [
+        {
+          "id": "labelsToFields",
+          "options": {
+            "mode": "columns"
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "indexByName": {
+              "service_name": 0,
+              "http_request_method": 1,
+              "http_route": 2,
+              "http_response_status_code": 3,
+              "Value": 4
+            },
+            "renameByName": {
+              "service_name": "Сервис",
+              "http_request_method": "Метод",
+              "http_route": "Маршрут",
+              "http_response_status_code": "Код",
+              "Value": "Ошибки"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "title": "Задержка входящих запросов",
+      "description": "Время обработки запроса на сервере.",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 33,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "personblog-metrics"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "custom": {
+            "spanNulls": false,
+            "showPoints": "auto"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "placement": "bottom",
+          "displayMode": "list"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.5, sum by (le, service_name) (rate(http_server_request_duration_bucket{service_name=~\"${service:regex}\"}[$__rate_interval])))",
+          "legendFormat": "{{service_name}} · P50",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "personblog-metrics"
+          },
+          "editorMode": "code",
+          "range": true
+        },
+        {
+          "expr": "histogram_quantile(0.95, sum by (le, service_name) (rate(http_server_request_duration_bucket{service_name=~\"${service:regex}\"}[$__rate_interval])))",
+          "legendFormat": "{{service_name}} · P95",
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "personblog-metrics"
+          },
+          "editorMode": "code",
+          "range": true
+        },
+        {
+          "expr": "histogram_quantile(0.99, sum by (le, service_name) (rate(http_server_request_duration_bucket{service_name=~\"${service:regex}\"}[$__rate_interval])))",
+          "legendFormat": "{{service_name}} · P99",
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "personblog-metrics"
+          },
+          "editorMode": "code",
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "title": "Исходящие запросы",
+      "description": "Частота исходящих вызовов по коду ответа. Пустой код означает, что HTTP-ответ не получен.",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 33,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "personblog-metrics"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "custom": {
+            "spanNulls": false,
+            "showPoints": "auto"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "placement": "bottom",
+          "displayMode": "list"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "expr": "sum by (service_name, http_response_status_code) (rate(http_client_request_duration_count{service_name=~\"${service:regex}\"}[$__rate_interval]))",
+          "legendFormat": "{{service_name}} · {{http_response_status_code}}",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "personblog-metrics"
+          },
+          "editorMode": "code",
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "title": "Задержка исходящих запросов",
+      "description": "Время до получения заголовков HTTP-ответа.",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 41,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "personblog-metrics"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "custom": {
+            "spanNulls": false,
+            "showPoints": "auto"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "placement": "bottom",
+          "displayMode": "list"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.5, sum by (le, service_name) (rate(http_client_request_duration_bucket{service_name=~\"${service:regex}\"}[$__rate_interval])))",
+          "legendFormat": "{{service_name}} · P50",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "personblog-metrics"
+          },
+          "editorMode": "code",
+          "range": true
+        },
+        {
+          "expr": "histogram_quantile(0.95, sum by (le, service_name) (rate(http_client_request_duration_bucket{service_name=~\"${service:regex}\"}[$__rate_interval])))",
+          "legendFormat": "{{service_name}} · P95",
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "personblog-metrics"
+          },
+          "editorMode": "code",
+          "range": true
+        },
+        {
+          "expr": "histogram_quantile(0.99, sum by (le, service_name) (rate(http_client_request_duration_bucket{service_name=~\"${service:regex}\"}[$__rate_interval])))",
+          "legendFormat": "{{service_name}} · P99",
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "personblog-metrics"
+          },
+          "editorMode": "code",
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "title": "Ошибки исходящих запросов",
+      "description": "HTTP 4xx/5xx и ошибки соединения без ответа. Группировка по получателю и типу ошибки.",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 41,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "personblog-metrics"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "custom": {
+            "spanNulls": false,
+            "showPoints": "auto"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "placement": "bottom",
+          "displayMode": "list"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "expr": "sum by (service_name, server_address, http_response_status_code) (rate(http_client_request_duration_count{service_name=~\"${service:regex}\",http_response_status_code=~\"[45]..\"}[$__rate_interval]))",
+          "legendFormat": "{{service_name}} → {{server_address}} · {{http_response_status_code}}",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "personblog-metrics"
+          },
+          "editorMode": "code",
+          "range": true
+        },
+        {
+          "expr": "sum by (service_name, server_address, error_type) (rate(http_client_request_duration_count{service_name=~\"${service:regex}\",http_response_status_code=\"\",error_type!=\"\"}[$__rate_interval]))",
+          "legendFormat": "{{service_name}} → {{server_address}} · {{error_type}}",
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "personblog-metrics"
+          },
+          "editorMode": "code",
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "title": "Открытые HTTP-соединения клиента",
+      "description": "Количество соединений по состоянию.",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 49,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "personblog-metrics"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "spanNulls": false,
+            "showPoints": "auto"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "placement": "bottom",
+          "displayMode": "list"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "expr": "sum by (service_name, http_connection_state) (http_client_open_connections{service_name=~\"${service:regex}\"})",
+          "legendFormat": "{{service_name}} · {{http_connection_state}}",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "personblog-metrics"
+          },
+          "editorMode": "code",
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "title": "Очередь исходящих соединений P95",
+      "description": "Ожидание доступного HTTP-соединения перед отправкой запроса.",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 49,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "personblog-metrics"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "custom": {
+            "spanNulls": false,
+            "showPoints": "auto"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "placement": "bottom",
+          "displayMode": "list"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum by (le, service_name) (rate(http_client_request_time_in_queue_bucket{service_name=~\"${service:regex}\"}[$__rate_interval])))",
+          "legendFormat": "{{service_name}}",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "personblog-metrics"
+          },
+          "editorMode": "code",
+          "range": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,213 @@
+{
+  "uid": "personblog-metrics",
+  "title": "PersonBlog — все метрики",
+  "tags": [
+    "PersonBlog"
+  ],
+  "schemaVersion": 41,
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
+  "refresh": "30s",
+  "links": [
+    {
+      "type": "link",
+      "title": "Состояние сервисов",
+      "url": "/d/personblog-services",
+      "keepTime": true,
+      "includeVars": false
+    },
+    {
+      "type": "link",
+      "title": "HTTP-запросы и ошибки",
+      "url": "/d/personblog-http",
+      "keepTime": true,
+      "includeVars": false
+    },
+    {
+      "type": "link",
+      "title": "Среда выполнения .NET",
+      "url": "/d/personblog-runtime",
+      "keepTime": true,
+      "includeVars": false
+    },
+    {
+      "type": "link",
+      "title": "Журнал HTTP-ошибок",
+      "url": "/d/personblog-http-errors",
+      "keepTime": true,
+      "includeVars": false
+    }
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "service",
+        "label": "Сервис",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "personblog-metrics"
+        },
+        "definition": "label_values(service_name)",
+        "query": {
+          "query": "label_values(service_name)",
+          "refId": "service"
+        },
+        "refresh": 2,
+        "sort": 1,
+        "multi": true,
+        "includeAll": true,
+        "allValue": ".*",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        }
+      },
+      {
+        "name": "scope",
+        "label": "Источник",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "personblog-metrics"
+        },
+        "definition": "label_values({service_name=~\"${service:regex}\"}, scope_name)",
+        "query": {
+          "query": "label_values({service_name=~\"${service:regex}\"}, scope_name)",
+          "refId": "scope"
+        },
+        "refresh": 2,
+        "sort": 1,
+        "multi": true,
+        "includeAll": true,
+        "allValue": ".*",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        }
+      },
+      {
+        "name": "metric",
+        "label": "Метрика",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "personblog-metrics"
+        },
+        "definition": "label_values({service_name=~\"${service:regex}\",scope_name=~\"${scope:regex}\"}, __name__)",
+        "query": {
+          "query": "label_values({service_name=~\"${service:regex}\",scope_name=~\"${scope:regex}\"}, __name__)",
+          "refId": "metric"
+        },
+        "refresh": 2,
+        "sort": 1,
+        "multi": false,
+        "includeAll": false
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Значения ${metric}",
+      "description": "Исходное значение каждой серии. Для счётчиков это накопленное значение.",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 11
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "personblog-metrics"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "spanNulls": false,
+            "showPoints": "auto"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "placement": "bottom",
+          "displayMode": "list"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "expr": "{__name__=\"${metric}\",service_name=~\"${service:regex}\",scope_name=~\"${scope:regex}\"}",
+          "legendFormat": "__auto",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "personblog-metrics"
+          },
+          "editorMode": "code",
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Скорость изменения ${metric}",
+      "description": "Для счётчиков и количества наблюдений гистограмм. Скорость рассчитана за интервал опроса Grafana.",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 11,
+        "w": 24,
+        "h": 11
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "personblog-metrics"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "spanNulls": false,
+            "showPoints": "auto"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "placement": "bottom",
+          "displayMode": "list"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "expr": "rate({__name__=\"${metric}\",service_name=~\"${service:regex}\",scope_name=~\"${scope:regex}\"}[$__rate_interval])",
+          "legendFormat": "__auto",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "personblog-metrics"
+          },
+          "editorMode": "code",
+          "range": true
+        }
+      ]
+    }
+  ]
+}

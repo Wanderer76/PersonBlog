@@ -75,16 +75,54 @@ services:
       - redis
     networks:
       - backend
-  seq:
-    image: datalust/seq:2026.1
-    container_name: seq
-    environment:
-      ACCEPT_EULA: "Y"
-      SEQ_FIRSTRUN_NOAUTHENTICATION: "true"
+  victorialogs:
+    image: victoriametrics/victoria-logs:v1.55.0
+    command:
+      - -storageDataPath=/storage
+      - -retentionPeriod=7d
     ports:
-      - "127.0.0.1:5341:80"
+      - "127.0.0.1:9428:9428"
     volumes:
-      - seq-data:/data
+      - victorialogs-data:/storage
+    networks:
+      - backend
+  victoriametrics:
+    image: victoriametrics/victoria-metrics:v1.158.0
+    command:
+      - -storageDataPath=/storage
+      - -retentionPeriod=7d
+      - -usePromCompatibleNaming
+    ports:
+      - "127.0.0.1:8428:8428"
+    volumes:
+      - victoriametrics-data:/storage
+    networks:
+      - backend
+  telegraf:
+    image: telegraf:1.40.4-alpine
+    user: "telegraf:${DOCKER_SOCKET_GID:-0}"
+    environment:
+      DOCKER_MONITORING_PROJECT: "${COMPOSE_PROJECT_NAME:-personblog}"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./monitoring/telegraf.conf:/etc/telegraf/telegraf.conf:ro
+    depends_on:
+      - victoriametrics
+    networks:
+      - backend
+  grafana:
+    image: grafana/grafana:13.4.0
+    environment:
+      GF_PLUGINS_PREINSTALL_SYNC: victoriametrics-logs-datasource@0.34.0
+    ports:
+      - "127.0.0.1:3001:3000"
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/etc/grafana/dashboards:ro
+    depends_on:
+      - victorialogs
+      - victoriametrics
     networks:
       - backend
 
@@ -92,4 +130,6 @@ networks:
   backend:
 
 volumes:
-  seq-data:
+  victorialogs-data:
+  victoriametrics-data:
+  grafana-data:

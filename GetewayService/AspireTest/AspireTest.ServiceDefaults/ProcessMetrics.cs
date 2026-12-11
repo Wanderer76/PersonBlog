@@ -52,7 +52,7 @@ internal sealed class ProcessMetrics : IHostedService, IDisposable
             var currentTimestamp = Stopwatch.GetTimestamp();
             var elapsedSeconds = (currentTimestamp - _lastCpuTimestamp) / (double)Stopwatch.Frequency;
 
-            // Seq and Aspire can collect almost simultaneously. Reuse the last
+            // VictoriaMetrics and Aspire can collect almost simultaneously. Reuse the last
             // value instead of reporting a misleading zero to the second exporter.
             if (elapsedSeconds < 1)
             {

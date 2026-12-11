@@ -1,0 +1,613 @@
+{
+  "uid": "personblog-docker",
+  "title": "PersonBlog — Docker-контейнеры",
+  "tags": [
+    "PersonBlog"
+  ],
+  "schemaVersion": 41,
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
+  "refresh": "15s",
+  "links": [
+    {
+      "type": "link",
+      "title": "Состояние сервисов",
+      "url": "/d/personblog-services",
+      "keepTime": true,
+      "includeVars": false
+    }
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "container",
+        "label": "Контейнер",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "personblog-metrics"
+        },
+        "definition": "label_values(docker_container_status_exitcode{db=\"docker\"}, container_name)",
+        "query": {
+          "query": "label_values(docker_container_status_exitcode{db=\"docker\"}, container_name)",
+          "refId": "container"
+        },
+        "refresh": 2,
+        "sort": 1,
+        "multi": true,
+        "includeAll": true,
+        "allValue": ".*",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        }
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 7,
+      "title": "Работают",
+      "description": "Контейнеры в состоянии running.",
+      "type": "stat",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 8,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "personblog-metrics"
+      },
+      "interval": "15s",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "min": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "green"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "graphMode": "none",
+        "colorMode": "value",
+        "textMode": "value",
+        "justifyMode": "center",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false,
+          "fields": ""
+        }
+      },
+      "targets": [
+        {
+          "expr": "count((with (\n  newest = tlast_over_time(docker_container_status_exitcode{db=\"docker\",container_name=~\"${container:regex}\"}[60s]),\n  current = newest == on (container_name) group_left max by (container_name) (newest)\n) max by (container_name) (\n  ((tlast_over_time(docker_container_status_exitcode{db=\"docker\",container_name=~\"${container:regex}\",container_status=~\"running\"}[60s]) and current) * 0 + 1)\n  or\n  ((tlast_over_time(docker_container_status_exitcode{db=\"docker\",container_name=~\"${container:regex}\",container_status=~\"paused|restarting\"}[60s]) and current) * 0 + 0.5)\n  or\n  ((tlast_over_time(docker_container_status_exitcode{db=\"docker\",container_name=~\"${container:regex}\",container_status=~\"created|exited|dead\"}[60s]) and current) * 0 + 0)\n)) == 1) or (count((with (\n  newest = tlast_over_time(docker_container_status_exitcode{db=\"docker\",container_name=~\"${container:regex}\"}[60s]),\n  current = newest == on (container_name) group_left max by (container_name) (newest)\n) max by (container_name) (\n  ((tlast_over_time(docker_container_status_exitcode{db=\"docker\",container_name=~\"${container:regex}\",container_status=~\"running\"}[60s]) and current) * 0 + 1)\n  or\n  ((tlast_over_time(docker_container_status_exitcode{db=\"docker\",container_name=~\"${container:regex}\",container_status=~\"paused|restarting\"}[60s]) and current) * 0 + 0.5)\n  or\n  ((tlast_over_time(docker_container_status_exitcode{db=\"docker\",container_name=~\"${container:regex}\",container_status=~\"created|exited|dead\"}[60s]) and current) * 0 + 0)\n)) >= 0) * 0)",
+          "legendFormat": "Работают",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "personblog-metrics"
+          },
+          "editorMode": "code",
+          "range": false,
+          "instant": true
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "title": "Остановлены",
+      "description": "Созданные, завершённые или остановленные контейнеры.",
+      "type": "stat",
+      "gridPos": {
+        "x": 8,
+        "y": 0,
+        "w": 8,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "personblog-metrics"
+      },
+      "interval": "15s",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "min": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "red"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "graphMode": "none",
+        "colorMode": "value",
+        "textMode": "value",
+        "justifyMode": "center",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false,
+          "fields": ""
+        }
+      },
+      "targets": [
+        {
+          "expr": "count((with (\n  newest = tlast_over_time(docker_container_status_exitcode{db=\"docker\",container_name=~\"${container:regex}\"}[60s]),\n  current = newest == on (container_name) group_left max by (container_name) (newest)\n) max by (container_name) (\n  ((tlast_over_time(docker_container_status_exitcode{db=\"docker\",container_name=~\"${container:regex}\",container_status=~\"running\"}[60s]) and current) * 0 + 1)\n  or\n  ((tlast_over_time(docker_container_status_exitcode{db=\"docker\",container_name=~\"${container:regex}\",container_status=~\"paused|restarting\"}[60s]) and current) * 0 + 0.5)\n  or\n  ((tlast_over_time(docker_container_status_exitcode{db=\"docker\",container_name=~\"${container:regex}\",container_status=~\"created|exited|dead\"}[60s]) and current) * 0 + 0)\n)) == 0) or (count((with (\n  newest = tlast_over_time(docker_container_status_exitcode{db=\"docker\",container_name=~\"${container:regex}\"}[60s]),\n  current = newest == on (container_name) group_left max by (container_name) (newest)\n) max by (container_name) (\n  ((tlast_over_time(docker_container_status_exitcode{db=\"docker\",container_name=~\"${container:regex}\",container_status=~\"running\"}[60s]) and current) * 0 + 1)\n  or\n  ((tlast_over_time(docker_container_status_exitcode{db=\"docker\",container_name=~\"${container:regex}\",container_status=~\"paused|restarting\"}[60s]) and current) * 0 + 0.5)\n  or\n  ((tlast_over_time(docker_container_status_exitcode{db=\"docker\",container_name=~\"${container:regex}\",container_status=~\"created|exited|dead\"}[60s]) and current) * 0 + 0)\n)) >= 0) * 0)",
+          "legendFormat": "Остановлены",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "personblog-metrics"
+          },
+          "editorMode": "code",
+          "range": false,
+          "instant": true
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "title": "Повторные запуски",
+      "description": "Изменения времени запуска за выбранный период. Первый полученный замер не учитывается.",
+      "type": "stat",
+      "gridPos": {
+        "x": 16,
+        "y": 0,
+        "w": 8,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "personblog-metrics"
+      },
+      "interval": "15s",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "min": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "graphMode": "none",
+        "colorMode": "value",
+        "textMode": "value",
+        "justifyMode": "center",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false,
+          "fields": ""
+        }
+      },
+      "targets": [
+        {
+          "expr": "sum(sum by (container_name) (changes_prometheus(docker_container_status_started_at{db=\"docker\",container_name=~\"${container:regex}\",container_status=~\"running\"}[$__range])))",
+          "legendFormat": "Повторные запуски",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "personblog-metrics"
+          },
+          "editorMode": "code",
+          "range": false,
+          "instant": true
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Загрузка CPU",
+      "description": "Загрузка по статистике Docker. 100% соответствует одному полностью занятому ядру.",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "personblog-metrics"
+      },
+      "interval": "15s",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "custom": {
+            "showPoints": "never",
+            "spanNulls": false,
+            "lineWidth": 2
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "placement": "right",
+          "displayMode": "table",
+          "calcs": [
+            "lastNotNull"
+          ],
+          "width": 260
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "expr": "max by (container_name) (last_over_time(docker_container_cpu_usage_percent{db=\"docker\",container_name=~\"${container:regex}\",container_status=~\"running\"}[60s]))",
+          "legendFormat": "{{container_name}}",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "personblog-metrics"
+          },
+          "editorMode": "code",
+          "range": true,
+          "instant": false
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Потребление памяти",
+      "description": "Используемая память по статистике Docker.",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 4,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "personblog-metrics"
+      },
+      "interval": "15s",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "min": 0,
+          "custom": {
+            "showPoints": "never",
+            "spanNulls": false,
+            "lineWidth": 2
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "placement": "right",
+          "displayMode": "table",
+          "calcs": [
+            "lastNotNull"
+          ],
+          "width": 260
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "expr": "max by (container_name) (last_over_time(docker_container_mem_usage{db=\"docker\",container_name=~\"${container:regex}\",container_status=~\"running\"}[60s]))",
+          "legendFormat": "{{container_name}}",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "personblog-metrics"
+          },
+          "editorMode": "code",
+          "range": true,
+          "instant": false
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Сетевой трафик",
+      "description": "Скорость получения и отправки данных на всех интерфейсах контейнера.",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 12,
+        "w": 24,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "personblog-metrics"
+      },
+      "interval": "15s",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "min": 0,
+          "custom": {
+            "showPoints": "never",
+            "spanNulls": false,
+            "lineWidth": 2
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "placement": "right",
+          "displayMode": "table",
+          "calcs": [
+            "lastNotNull"
+          ],
+          "width": 260
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "expr": "max by (container_name) (rate(docker_container_net_rx_bytes{db=\"docker\",container_name=~\"${container:regex}\",container_status=~\"running\"}[1m]))",
+          "legendFormat": "{{container_name}} · вход",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "personblog-metrics"
+          },
+          "editorMode": "code",
+          "range": true,
+          "instant": false
+        },
+        {
+          "expr": "max by (container_name) (rate(docker_container_net_tx_bytes{db=\"docker\",container_name=~\"${container:regex}\",container_status=~\"running\"}[1m]))",
+          "legendFormat": "{{container_name}} · выход",
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "personblog-metrics"
+          },
+          "editorMode": "code",
+          "range": true,
+          "instant": false
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "title": "История состояний",
+      "description": "Последнее состояние Docker. Пропуск означает, что за минуту сборщик не получил состояние контейнера.",
+      "type": "state-timeline",
+      "gridPos": {
+        "x": 0,
+        "y": 20,
+        "w": 24,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "personblog-metrics"
+      },
+      "interval": "15s",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 0.5
+              },
+              {
+                "color": "green",
+                "value": 1
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Остановлен",
+                  "color": "red"
+                },
+                "1": {
+                  "text": "Работает",
+                  "color": "green"
+                },
+                "0.5": {
+                  "text": "Приостановлен или перезапускается",
+                  "color": "yellow"
+                }
+              }
+            }
+          ],
+          "custom": {
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "mergeValues": true,
+        "showValue": "never",
+        "legend": {
+          "showLegend": false
+        }
+      },
+      "targets": [
+        {
+          "expr": "with (\n  newest = tlast_over_time(docker_container_status_exitcode{db=\"docker\",container_name=~\"${container:regex}\"}[60s]),\n  current = newest == on (container_name) group_left max by (container_name) (newest)\n) max by (container_name) (\n  ((tlast_over_time(docker_container_status_exitcode{db=\"docker\",container_name=~\"${container:regex}\",container_status=~\"running\"}[60s]) and current) * 0 + 1)\n  or\n  ((tlast_over_time(docker_container_status_exitcode{db=\"docker\",container_name=~\"${container:regex}\",container_status=~\"paused|restarting\"}[60s]) and current) * 0 + 0.5)\n  or\n  ((tlast_over_time(docker_container_status_exitcode{db=\"docker\",container_name=~\"${container:regex}\",container_status=~\"created|exited|dead\"}[60s]) and current) * 0 + 0)\n)",
+          "legendFormat": "{{container_name}}",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "personblog-metrics"
+          },
+          "editorMode": "code",
+          "range": true,
+          "instant": false
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "type": "row",
+      "title": "Подробности по повторным запускам и диску",
+      "collapsed": true,
+      "gridPos": {
+        "x": 0,
+        "y": 28,
+        "w": 24,
+        "h": 1
+      },
+      "panels": [
+        {
+          "id": 6,
+          "title": "Повторные запуски за выбранный период",
+          "description": "Число изменений времени запуска, замеченных сборщиком. Включает ручные перезапуски и пересоздание контейнера с тем же именем.",
+          "type": "stat",
+          "gridPos": {
+            "x": 0,
+            "y": 30,
+            "w": 24,
+            "h": 5
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "personblog-metrics"
+          },
+          "interval": "15s",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "decimals": 0,
+              "min": 0
+            },
+            "overrides": []
+          },
+          "options": {
+            "graphMode": "none",
+            "colorMode": "none",
+            "orientation": "auto"
+          },
+          "targets": [
+            {
+              "expr": "sum by (container_name) (changes_prometheus(docker_container_status_started_at{db=\"docker\",container_name=~\"${container:regex}\",container_status=~\"running\"}[$__range]))",
+              "legendFormat": "{{container_name}}",
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "personblog-metrics"
+              },
+              "editorMode": "code",
+              "range": false,
+              "instant": true
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "title": "Дисковый ввод-вывод",
+          "description": "Текущий Docker Desktop не отдаёт счётчики чтения и записи. На Docker Engine с доступными счётчиками график заполнится автоматически.",
+          "type": "timeseries",
+          "gridPos": {
+            "x": 0,
+            "y": 36,
+            "w": 24,
+            "h": 8
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "personblog-metrics"
+          },
+          "interval": "15s",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "Bps",
+              "min": 0,
+              "custom": {
+                "showPoints": "auto",
+                "spanNulls": false
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "showLegend": true,
+              "placement": "bottom",
+              "displayMode": "list"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "expr": "max by (container_name) (rate(docker_container_blkio_io_service_bytes_recursive_read{db=\"docker\",container_name=~\"${container:regex}\",container_status=~\"running\"}[1m]))",
+              "legendFormat": "{{container_name}} · чтение",
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "personblog-metrics"
+              },
+              "editorMode": "code",
+              "range": true,
+              "instant": false
+            },
+            {
+              "expr": "max by (container_name) (rate(docker_container_blkio_io_service_bytes_recursive_write{db=\"docker\",container_name=~\"${container:regex}\",container_status=~\"running\"}[1m]))",
+              "legendFormat": "{{container_name}} · запись",
+              "refId": "B",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "personblog-metrics"
+              },
+              "editorMode": "code",
+              "range": true,
+              "instant": false
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

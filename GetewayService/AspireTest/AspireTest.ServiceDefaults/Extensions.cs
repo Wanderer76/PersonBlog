@@ -48,8 +48,7 @@ public static class Extensions
 
     public static TBuilder ConfigureOpenTelemetry<TBuilder>(this TBuilder builder) where TBuilder : IHostApplicationBuilder
     {
-        var seqMetricsEndpoint = builder.Configuration["SEQ_OTLP_METRICS_ENDPOINT"]
-            ?? builder.Configuration["Seq:OtlpMetricsEndpoint"];
+        var victoriaMetricsEndpoint = builder.Configuration["VictoriaMetrics:OtlpEndpoint"];
         var useAspireOtlpExporter = !string.IsNullOrWhiteSpace(
             builder.Configuration["OTEL_EXPORTER_OTLP_ENDPOINT"]);
 
@@ -79,13 +78,13 @@ public static class Extensions
                     metrics.AddOtlpExporter("aspire", (_, _) => { });
                 }
 
-                if (Uri.TryCreate(seqMetricsEndpoint, UriKind.Absolute, out var endpoint))
+                if (Uri.TryCreate(victoriaMetricsEndpoint, UriKind.Absolute, out var endpoint))
                 {
-                    metrics.AddOtlpExporter("seq", (exporter, reader) =>
+                    metrics.AddOtlpExporter("victoriaMetrics", (exporter, reader) =>
                     {
                         exporter.Endpoint = endpoint;
                         exporter.Protocol = OtlpExportProtocol.HttpProtobuf;
-                        reader.TemporalityPreference = MetricReaderTemporalityPreference.Delta;
+                        reader.TemporalityPreference = MetricReaderTemporalityPreference.Cumulative;
                         reader.PeriodicExportingMetricReaderOptions.ExportIntervalMilliseconds = 30_000;
                     });
                 }

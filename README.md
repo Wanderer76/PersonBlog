@@ -59,7 +59,7 @@ Blog.API
 - Docker с Docker Compose;
 - FFmpeg — для локального запуска `VideoProcessing.Cli`.
 
-Инфраструктурный Compose поднимает PostgreSQL 16.6, RabbitMQ Management, Redis, Redis Insight, MinIO, Nginx и Seq 2026.1.
+Инфраструктурный Compose поднимает PostgreSQL 16.6, RabbitMQ Management, Redis, Redis Insight, MinIO, Nginx, VictoriaLogs, VictoriaMetrics, Telegraf и Grafana.
 
 ## Локальный запуск
 
@@ -81,13 +81,13 @@ docker compose -f docker-compose-infrastructre.yml up -d
 | Redis | `localhost:6379` |
 | Redis Insight | `http://localhost:5540` |
 | MinIO API / Console | `http://localhost:9000` / `http://localhost:9001` |
-| Seq | `http://localhost:5341` |
+| Grafana | `http://localhost:3001` |
+| VictoriaLogs | `http://localhost:9428/select/vmui/` |
+| VictoriaMetrics | `http://localhost:8428/vmui/` |
 
 Локальные логины и пароли находятся в `docker-compose-infrastructre.yml` и предназначены только для разработки.
 
-### Мониторинг сервисов в Seq
-
-`AspireTest.ServiceDefaults` публикует метрики ASP.NET Core, исходящих HTTP-запросов, .NET Runtime и health-check напрямую в Seq через OTLP/HTTP. Локальный endpoint уже указан в `appsettings.Development.json` сервисов.
+### Мониторинг сервисов
 
 Запустите инфраструктуру, а затем нужные сервисы обычным `dotnet run`, например:
 
@@ -96,27 +96,20 @@ dotnet run --project AuthService/AuthenticationApplication/AuthenticationApplica
 dotnet run --project BlogService/Blog.API/Blog.API.csproj
 ```
 
-В разделе **Metrics** интерфейса Seq выберите `service.health` и сгруппируйте данные по `service.name`. Дополнительные атрибуты:
+В [Grafana](http://localhost:3001) при первом входе используйте `admin` / `admin` и задайте новый пароль. На [панели мониторинга PersonBlog](http://localhost:3001/d/personblog-services) доступны графики состояния сервисов, загрузки CPU и памяти. Метрики обновляются каждые 30 секунд. Если сервис перестаёт отправлять метрики, на графике состояния появляется пробел.
 
-- `health.check.name`: `overall`, `self` или имя добавленного прикладного health-check;
-- `health.status`: `healthy`, `degraded` или `unhealthy`;
-- значение метрики: `1`, `0.5` или `0` соответственно.
+- [HTTP-запросы и ошибки](http://localhost:3001/d/personblog-http) — частота запросов, коды ответов, доли 4xx/5xx, маршруты с ошибками и задержки входящих и исходящих запросов. Для отдельных приложений используйте фильтр **Сервис**.
+- [Журнал HTTP-ошибок](http://localhost:3001/d/personblog-http-errors) — фильтры по сервису, коду, методу и пути. Нажмите число ошибок в таблице маршрутов, чтобы открыть журнал, а затем выберите Trace ID, чтобы увидеть все записи запроса и сохранённые стеки исключений.
+- [Среда выполнения .NET](http://localhost:3001/d/personblog-runtime) — CPU, память, GC, ThreadPool, исключения, соединения Kestrel и DNS.
+- [Все метрики](http://localhost:3001/d/personblog-metrics) — выбор сервиса, источника OpenTelemetry и любой поступившей метрики.
 
-Health-check выполняется через 5 секунд после запуска и далее каждые 30 секунд. Если сервис остановлен, новые точки от него перестают поступать; для этого сценария в Seq следует настроить оповещение об отсутствии данных.
+[Docker-контейнеры](http://localhost:3001/d/personblog-docker) показывают состояние, CPU, память, сетевой трафик, дисковый ввод-вывод и повторные запуски контейнеров текущего Compose-проекта. Telegraf каждые 15 секунд читает статистику из Docker Engine и отправляет метрики напрямую в VictoriaMetrics. Если Unix-сокет Docker принадлежит группе с GID, отличным от 0, задайте `DOCKER_SOCKET_GID` при запуске Compose.
 
-Для графиков потребления ресурсов используйте:
+Для поиска логов откройте **Explore → VictoriaLogs** в Grafana или [встроенный интерфейс VictoriaLogs](http://localhost:9428/select/vmui/). Фильтр LogsQL для логов Blog API выглядит так `service.name:="Blog.API"`. VictoriaLogs и VictoriaMetrics хранят данные семь дней.
 
-- `process.cpu.utilization`: доля общей вычислительной мощности от `0` до `1`; для процентов умножьте значение на 100;
-- `process.memory.usage`: физическая память процесса (working set) в байтах.
+Локальные адреса OTLP указаны в `appsettings.Development.json`. Для другого окружения их можно переопределить переменными `VictoriaLogs__OtlpEndpoint` и `VictoriaMetrics__OtlpEndpoint`.
 
-Обе метрики следует группировать по `@Resource.service.name`. Они отправляются в Seq каждые 30 секунд и одновременно остаются доступны Aspire Dashboard при запуске через AppHost.
-
-При необходимости локальный endpoint можно переопределить переменной окружения:
-
-```powershell
-$env:SEQ_OTLP_METRICS_ENDPOINT = "http://localhost:5341/ingest/otlp/v1/metrics"
-dotnet run --project AuthService/AuthenticationApplication/AuthenticationApplication.csproj
-```
+Если после обновления старый контейнер Seq всё ещё запущен, остановите его командой `docker stop seq`.
 
 ### 2. Auth backend
 

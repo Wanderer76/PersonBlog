@@ -255,7 +255,7 @@ Email/Push имеют собственные Attempts/NextAttemptAt и не бл
 
 ## 11. Наблюдаемость и эксплуатация
 
-Использовать уже подключённые Serilog, OpenTelemetry и ServiceDefaults/Seq. Логировать EventId, CorrelationId, Kind, CampaignId, NotificationId, этап и попытку; не писать полный payload, адреса и токены. UserId и EventId не использовать как labels метрик из-за высокой кардинальности.
+Использовать уже подключённые Serilog, OpenTelemetry, ServiceDefaults, VictoriaLogs и VictoriaMetrics. Логировать EventId, CorrelationId, Kind, CampaignId, NotificationId, этап и попытку; не писать полный payload, адреса и токены. UserId и EventId не использовать как labels метрик из-за высокой кардинальности.
 
 Минимальные метрики: возраст старейшего outbox/inbox/job, длина очереди, число created/deduplicated/failed, latency от OccurredAt до сохранения, длительность и прогресс кампании, HTTP-ошибки Blog recipient API, ошибки SignalR/провайдеров. Раздельно измерять принятие события, создание истории и попытку внешней доставки.
 

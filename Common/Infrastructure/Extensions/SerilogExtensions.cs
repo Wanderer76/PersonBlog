@@ -5,6 +5,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
 using Serilog;
 using Serilog.Events;
+using Serilog.Sinks.OpenTelemetry;
 using System.Text;
 
 namespace Infrastructure.Extensions;
@@ -23,6 +24,20 @@ public static class SerilogExtensions
             var baseConfig = new LoggerConfiguration()
                 .ReadFrom.Configuration(configuration)
                 .Enrich.FromLogContext();
+
+            if (Uri.TryCreate(configuration["VictoriaLogs:OtlpEndpoint"], UriKind.Absolute, out var endpoint))
+            {
+                baseConfig.WriteTo.OpenTelemetry(options =>
+                {
+                    options.Endpoint = null;
+                    options.LogsEndpoint = endpoint.AbsoluteUri;
+                    options.Protocol = OtlpProtocol.HttpProtobuf;
+                    options.ResourceAttributes = new Dictionary<string, object>
+                    {
+                        ["service.name"] = ctx.HostingEnvironment.ApplicationName
+                    };
+                }, ignoreEnvironment: true);
+            }
 
             logger.WriteTo.Async(wt => wt.Logger(baseConfig.CreateLogger(),true));
         });

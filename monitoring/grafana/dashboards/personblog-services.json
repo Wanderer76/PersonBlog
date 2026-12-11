@@ -1,0 +1,235 @@
+{
+  "uid": "personblog-services",
+  "title": "PersonBlog — мониторинг сервисов",
+  "tags": [
+    "PersonBlog"
+  ],
+  "schemaVersion": 41,
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
+  "refresh": "30s",
+  "panels": [
+    {
+      "id": 1,
+      "title": "Состояние сервисов",
+      "description": "Состояние последней общей проверки. Если за 90 секунд нет метрики, на графике появляется пробел.",
+      "type": "state-timeline",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "personblog-metrics"
+      },
+      "interval": "30s",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 0.5
+              },
+              {
+                "color": "green",
+                "value": 1
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Ошибка",
+                  "color": "red"
+                },
+                "1": {
+                  "text": "Работает",
+                  "color": "green"
+                },
+                "0.5": {
+                  "text": "Деградация",
+                  "color": "yellow"
+                }
+              }
+            }
+          ],
+          "custom": {
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "mergeValues": true,
+        "showValue": "auto",
+        "legend": {
+          "showLegend": false
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "personblog-metrics"
+          },
+          "editorMode": "code",
+          "expr": "min by (service_name) (\n  last_over_time(service_health{health_check_name=\"overall\"}[90s])\n  and (tlast_over_time(service_health{health_check_name=\"overall\"}[90s])\n    == on (service_name, service_instance_id) group_left\n    max by (service_name, service_instance_id) (tlast_over_time(service_health{health_check_name=\"overall\"}[90s])))\n)",
+          "legendFormat": "{{service_name}}",
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Загрузка CPU",
+      "description": "Доля общей вычислительной мощности. При нескольких экземплярах показан максимум по сервису.",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 9
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "personblog-metrics"
+      },
+      "interval": "30s",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "custom": {
+            "spanNulls": false,
+            "showPoints": "always",
+            "pointSize": 4
+          },
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "placement": "bottom",
+          "displayMode": "list"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "personblog-metrics"
+          },
+          "editorMode": "code",
+          "expr": "100 * max by (service_name) (last_over_time(process_cpu_utilization[90s]))",
+          "legendFormat": "{{service_name}}",
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Память процесса",
+      "description": "Физическая память процесса (working set). При нескольких экземплярах показан максимум по сервису.",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 9
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "personblog-metrics"
+      },
+      "interval": "30s",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "min": 0,
+          "custom": {
+            "spanNulls": false,
+            "showPoints": "always",
+            "pointSize": 4
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "placement": "bottom",
+          "displayMode": "list"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "personblog-metrics"
+          },
+          "editorMode": "code",
+          "expr": "max by (service_name) (last_over_time(process_memory_usage[90s]))",
+          "legendFormat": "{{service_name}}",
+          "range": true
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "type": "link",
+      "title": "HTTP-запросы и ошибки",
+      "url": "/d/personblog-http",
+      "keepTime": true,
+      "includeVars": false
+    },
+    {
+      "type": "link",
+      "title": "Среда выполнения .NET",
+      "url": "/d/personblog-runtime",
+      "keepTime": true,
+      "includeVars": false
+    },
+    {
+      "type": "link",
+      "title": "Все метрики",
+      "url": "/d/personblog-metrics",
+      "keepTime": true,
+      "includeVars": false
+    },
+    {
+      "type": "link",
+      "title": "Журнал HTTP-ошибок",
+      "url": "/d/personblog-http-errors",
+      "keepTime": true,
+      "includeVars": false
+    },
+    {
+      "type": "link",
+      "title": "Docker-контейнеры",
+      "url": "/d/personblog-docker",
+      "keepTime": true,
+      "includeVars": false
+    }
+  ]
+}
