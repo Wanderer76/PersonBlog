@@ -1,5 +1,5 @@
-import { KeyboardEvent, ReactNode, useRef } from 'react';
-import '@/shared/ui/Tabs/Tabs.css';
+import { type KeyboardEvent, type ReactNode, useRef } from 'react';
+import styles from './Tabs.module.css';
 
 interface TabItem {
   id: string;
@@ -33,8 +33,8 @@ export const Tabs = ({ activeTab, onChange, items, rightAction, ariaLabel = 'Ð Ð
   };
 
   return (
-    <div className="tabsContainer">
-      <div className="tabButtons" role="tablist" aria-label={ariaLabel}>
+    <div className={styles.tabsContainer}>
+      <div className={styles.tabButtons} role="tablist" aria-label={ariaLabel}>
         {items.map((tab, index) => (
           <button
             key={tab.id}
@@ -43,7 +43,7 @@ export const Tabs = ({ activeTab, onChange, items, rightAction, ariaLabel = 'Ð Ð
             role="tab"
             aria-selected={activeTab === tab.id}
             tabIndex={activeTab === tab.id ? 0 : -1}
-            className={`tabButton ${activeTab === tab.id ? 'active' : ''}`}
+            className={styles.tabButton}
             onClick={() => onChange(tab.id)}
             onKeyDown={event => handleKeyDown(event, index)}
           >
@@ -51,7 +51,7 @@ export const Tabs = ({ activeTab, onChange, items, rightAction, ariaLabel = 'Ð Ð
           </button>
         ))}
       </div>
-      {rightAction && <div className="tabsAction">{rightAction}</div>}
+      {rightAction && <div className={styles.tabsAction}>{rightAction}</div>}
     </div>
   );
 };

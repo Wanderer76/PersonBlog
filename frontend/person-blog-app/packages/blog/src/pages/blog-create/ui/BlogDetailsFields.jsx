@@ -1,3 +1,4 @@
+import { Input, Textarea } from '@/shared/ui';
 import styles from '@/pages/post-create/ui/CreatePostForm.module.css';
 
 const BlogDetailsFields = ({ title, description, onChange }) => (
@@ -10,33 +11,27 @@ const BlogDetailsFields = ({ title, description, onChange }) => (
             </div>
         </div>
 
-        <div className={styles.formGroup}>
-            <label htmlFor="blog-title">Название</label>
-            <input
-                id="blog-title"
-                className={styles.modalContent}
-                type="text"
-                placeholder="Например, Путешествия по Уралу"
-                name="title"
-                value={title}
-                onChange={onChange}
-                autoComplete="off"
-                required
-            />
-        </div>
+        <Input
+            label="Название"
+            id="blog-title"
+            type="text"
+            placeholder="Например, Путешествия по Уралу"
+            name="title"
+            value={title}
+            onChange={onChange}
+            autoComplete="off"
+            required
+        />
 
-        <div className={styles.formGroup}>
-            <label htmlFor="blog-description">Описание</label>
-            <textarea
-                id="blog-description"
-                className={`${styles.modalContent} ${styles.description}`}
-                rows={6}
-                placeholder="Расскажите, какие публикации здесь появятся"
-                name="description"
-                value={description}
-                onChange={onChange}
-            />
-        </div>
+        <Textarea
+            label="Описание"
+            id="blog-description"
+            rows={6}
+            placeholder="Расскажите, какие публикации здесь появятся"
+            name="description"
+            value={description}
+            onChange={onChange}
+        />
     </section>
 );
 

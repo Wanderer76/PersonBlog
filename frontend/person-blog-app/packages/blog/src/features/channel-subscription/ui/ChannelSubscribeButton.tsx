@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { getSubscriber } from '@/shared/api/generated/subscriber/subscriber';
-import { Button } from '@/shared/ui/Button/Button';
+import { Button } from '@/shared/ui';
 import styles from './ChannelSubscribeButton.module.css';
 
 interface ChannelSubscribeButtonProps {

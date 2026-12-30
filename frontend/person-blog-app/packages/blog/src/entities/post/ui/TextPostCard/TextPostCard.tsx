@@ -2,7 +2,7 @@ import { memo, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { sanitizeTextPostHtml } from '../../lib/sanitizeTextPostHtml';
 import { UserPostInfoModel } from '@/shared/api/generated/models';
-import { Button } from '@/shared/ui/Button/Button';
+import { Button } from '@/shared/ui';
 import styles from '@/entities/post/ui/TextPostCard/TextPostCard.module.css';
 
 interface TextPostCardProps {

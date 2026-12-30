@@ -5,8 +5,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useProfilePreview } from '@/entities/profile/model/profilePreview';
 import personalStyles from '@/pages/profile/ui/PersonalProfile.module.css';
 import { PostCard, TextPostCard } from '@/entities/post';
-import { Tabs } from '@/shared/ui/Tabs/Tabs';
-import { Button } from '@/shared/ui/Button/Button';
+import { Button, ButtonLink, State, Tabs } from '@/shared/ui';
 import { useIntersectionObserver } from '@/shared/hooks/useIntersectionObserver';
 import { Playlist, PlaylistCard } from '@/entities/playlist';
 import DefaultProfileIcon from '@/shared/assets/defaultProfilePic.png';
@@ -271,7 +270,7 @@ export const StudioPage = memo(() => {
     if (blogStatus !== 'ready' || !blog) return <main className={personalStyles.page}>
         <p className={personalStyles.breadcrumb}><Link to="/profile">Личный профиль</Link><span>/</span>Управление блогом</p>
         <section className={personalStyles.card}>
-            {blogStatus === 'loading' ? <p role="status">Загрузка блога…</p> : blogStatus === 'error' ? <div role="alert"><h1>Не удалось загрузить блог</h1><p className={personalStyles.muted}>Попробуйте ещё раз.</p><Button onClick={reloadBlog}>Повторить</Button></div> : <><h1>У вас пока нет блога</h1><p className={personalStyles.muted}>Создайте блог, чтобы публиковать видео и посты.</p><Link className={personalStyles.primary} to="/profile/blog/create">Создать блог</Link></>}
+            {blogStatus === 'loading' ? <p role="status">Загрузка блога…</p> : blogStatus === 'error' ? <div role="alert"><h1>Не удалось загрузить блог</h1><p className={personalStyles.muted}>Попробуйте ещё раз.</p><Button onClick={reloadBlog}>Повторить</Button></div> : <><h1>У вас пока нет блога</h1><p className={personalStyles.muted}>Создайте блог, чтобы публиковать видео и посты.</p><ButtonLink to="/profile/blog/create">Создать блог</ButtonLink></>}
         </section>
     </main>;
 
@@ -286,7 +285,7 @@ export const StudioPage = memo(() => {
             />
             <section className={styles.postsSection}>
                 <Tabs activeTab={activePanel} onChange={handleTabChange} items={tabItems} rightAction={rightAction} />
-                {errorMessage && <p className={styles.errorState} role="alert">{errorMessage}</p>}
+                {errorMessage && <State kind="error">{errorMessage}</State>}
                 <div className={styles.postsGrid}>
                     {activePanel === 'posts' && posts.map((post, index) => (
                         <PostCard key={post.id} post={post} isLast={index === posts.length - 1}
@@ -306,19 +305,19 @@ export const StudioPage = memo(() => {
                         <PlaylistCard key={playlist.id} playlist={playlist} onRemove={handleRemovePlaylist} />
                     ))}
                     {isLoading && activePanel !== 'playlists' && (
-                        <div className={page === 1 ? styles.loadingSpinner : styles.loadingMore}>Загрузка...</div>
+                        <State kind="loading">Загрузка...</State>
                     )}
                     {isPlaylistsLoading && activePanel === 'playlists' && (
-                        <div className={styles.loadingSpinner}>Загрузка плейлистов...</div>
+                        <State kind="loading">Загрузка плейлистов...</State>
                     )}
                     {!isLoading && activePanel !== 'playlists' && posts.length === 0 && (
-                        <p className={styles.emptyState}>Публикаций пока нет</p>
+                        <State>Публикаций пока нет</State>
                     )}
                     {!hasMore && posts.length > 0 && activePanel !== 'playlists' && (
                         <p className={styles.noMore}>Больше публикаций нет</p>
                     )}
                     {blogId && activePanel === 'playlists' && hasLoadedPlaylists && !isPlaylistsLoading && playlists.length === 0 && (
-                        <p className={styles.emptyState}>У вас пока нет плейлистов</p>
+                        <State>У вас пока нет плейлистов</State>
                     )}
                 </div>
             </section>

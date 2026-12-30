@@ -1,3 +1,4 @@
+import { Alert, Button, Input, State } from '@/shared/ui';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { DragDropContext, Draggable, Droppable } from 'react-beautiful-dnd';
 import { useNavigate } from 'react-router-dom';
@@ -178,18 +179,17 @@ const CreatePlaylistForm = () => {
                             </div>
                         </div>
 
-                        <label className={styles.titleField}>
-                            <span>Название</span>
-                            <input
-                                value={title}
-                                onChange={(event) => setTitle(event.target.value)}
-                                maxLength={120}
-                                placeholder="Например, Разработка продукта с нуля"
-                                autoFocus
-                                required
-                            />
-                            <small>{title.length}/120</small>
-                        </label>
+                        <Input
+                            label="Название"
+                            hint={<small>{title.length}/120</small>}
+                            fieldClassName={styles.titleField}
+                            value={title}
+                            onChange={(event) => setTitle(event.target.value)}
+                            maxLength={120}
+                            placeholder="Например, Разработка продукта с нуля"
+                            autoFocus
+                            required
+                        />
 
                         <div className={styles.coverField}>
                             <div className={styles.coverHeading}>
@@ -197,7 +197,7 @@ const CreatePlaylistForm = () => {
                                     <strong>Обложка</strong>
                                     <span>Необязательно · JPG, PNG или WebP до 10 МБ</span>
                                 </div>
-                                {thumbnail && <button type="button" onClick={removeThumbnail}>Удалить</button>}
+                                {thumbnail && <Button type="button" size="small" variant="danger" onClick={removeThumbnail}>Удалить</Button>}
                             </div>
                             <label className={`${styles.coverUpload} ${thumbnailPreview ? styles.coverUploadFilled : ''}`}>
                                 {thumbnailPreview ? (
@@ -230,7 +230,7 @@ const CreatePlaylistForm = () => {
                                     type="button"
                                     role="radio"
                                     aria-checked={contentType === type.value}
-                                    className={`${styles.typeCard} ${contentType === type.value ? styles.typeCardActive : ''}`}
+                                    className={styles.typeCard}
                                     onClick={() => selectContentType(type.value)}
                                 >
                                     <span className={styles.typeIcon}>{type.icon}</span>
@@ -252,7 +252,7 @@ const CreatePlaylistForm = () => {
                             </div>
                         </div>
 
-                        {error && <div className={styles.errorBanner} role="alert">{error}</div>}
+                        {error && <Alert className={styles.errorBanner}>{error}</Alert>}
 
                         <div className={styles.columns}>
                             <div className={styles.postColumn}>
@@ -265,7 +265,7 @@ const CreatePlaylistForm = () => {
                                 </div>
 
                                 <div className={styles.postList}>
-                                    {isLoadingPosts && <div className={styles.listState}>Загружаем публикации…</div>}
+                                    {isLoadingPosts && <State className={styles.listState} kind="loading">Загружаем публикации…</State>}
                                     {!isLoadingPosts && remainingPosts.map((post) => (
                                         <article className={styles.postRow} key={post.id}>
                                             <PostPreview post={post} contentType={contentType} />
@@ -279,7 +279,7 @@ const CreatePlaylistForm = () => {
                                         </article>
                                     ))}
                                     {!isLoadingPosts && remainingPosts.length === 0 && (
-                                        <div className={styles.listState}>Нет публикаций для добавления</div>
+                                        <State className={styles.listState}>Нет публикаций для добавления</State>
                                     )}
                                 </div>
                             </div>
@@ -340,12 +340,12 @@ const CreatePlaylistForm = () => {
                             <strong>{selectedPosts.length}</strong>
                             <span>{contentLabel} выбрано</span>
                         </div>
-                        <button type="button" className={styles.cancelButton} onClick={() => navigate('/studio')}>
+                        <Button type="button" variant="secondary" onClick={() => navigate('/studio')}>
                             Отмена
-                        </button>
-                        <button type="submit" className={styles.submitButton} disabled={!title.trim() || isSubmitting}>
+                        </Button>
+                        <Button type="submit" disabled={!title.trim() || isSubmitting}>
                             {isSubmitting ? 'Создаём…' : 'Создать плейлист'}
-                        </button>
+                        </Button>
                     </footer>
                 </form>
             </div>

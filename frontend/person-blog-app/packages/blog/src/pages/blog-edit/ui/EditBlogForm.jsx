@@ -1,3 +1,4 @@
+import { Alert, Button, CloseButton, State } from '@/shared/ui';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import styles from '@/pages/post-create/ui/CreatePostForm.module.css';
@@ -115,22 +116,17 @@ const EditBlogForm = () => {
                         <h1 id="edit-blog-title">Редактирование блога</h1>
                         <p>Обновите обложку, название или описание вашего блога.</p>
                     </div>
-                    <button
-                        className={styles.closeButton}
-                        type="button"
+                    <CloseButton type="button"
                         onClick={() => navigate('/studio')}
-                        aria-label="Закрыть форму"
-                    >
-                        ×
-                    </button>
+                        aria-label="Закрыть форму" />
                 </header>
 
                 {errorMessage && (
-                    <div className={styles.errorBanner} role="alert">{errorMessage}</div>
+                    <Alert className={styles.errorBanner}>{errorMessage}</Alert>
                 )}
 
                 {isLoading ? (
-                    <div className={styles.formBody}>Загрузка данных блога...</div>
+                    <State kind="loading">Загрузка данных блога...</State>
                 ) : (
                     <div className={styles.formBody}>
                         <BlogCoverUpload
@@ -150,21 +146,17 @@ const EditBlogForm = () => {
                 <footer className={styles.actionBar}>
                     <p>Изменения появятся в профиле после сохранения.</p>
                     <div className={styles.actionButtons}>
-                        <button
-                            className={`${styles.btn} ${styles.btnSecondary}`}
-                            type="button"
+                        <Button variant="secondary" type="button"
                             onClick={() => navigate('/studio')}
                         >
                             Отмена
-                        </button>
-                        <button
-                            className={`${styles.btn} ${styles.btnPrimary}`}
-                            type="button"
+                        </Button>
+                        <Button type="button"
                             disabled={isLoading || isSaving || !blogId || !blogForm.title.trim()}
                             onClick={() => void sendForm()}
                         >
                             {isSaving ? 'Сохраняем…' : 'Сохранить изменения'}
-                        </button>
+                        </Button>
                     </div>
                 </footer>
             </section>

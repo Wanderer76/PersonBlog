@@ -16,7 +16,7 @@ import { getPost } from '@/shared/api/generated/post/post';
 import { getSubscriber } from '@/shared/api/generated/subscriber/subscriber';
 import { getTextPost } from '@/shared/api/generated/text-post/text-post';
 import defaultProfilePic from '@/shared/assets/defaultProfilePic.png';
-import { Button } from '@/shared/ui/Button/Button';
+import { Button } from '@/shared/ui';
 import { PageShell } from '@/widgets/page-shell';
 import styles from './TextPostPage.module.css';
 

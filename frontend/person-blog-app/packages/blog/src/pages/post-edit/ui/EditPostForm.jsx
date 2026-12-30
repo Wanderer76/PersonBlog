@@ -1,3 +1,4 @@
+import { Alert, Button, CloseButton, State } from '@/shared/ui';
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { getBlogPostV2 } from '@/shared/api/generated/blog-post-v2/blog-post-v2';
@@ -129,10 +130,7 @@ const EditPostForm = () => {
   if (isLoading) {
     return (
       <main className={styles.pageShell}>
-        <section className={`${styles.formCard} ${styles.formState}`} aria-live="polite">
-          <span className={styles.loadingSpinner} aria-hidden="true" />
-          <p>Загружаем публикацию…</p>
-        </section>
+        <State kind="loading" className={styles.formCard}>Загружаем публикацию…</State>
       </main>
     );
   }
@@ -143,9 +141,9 @@ const EditPostForm = () => {
         <section className={`${styles.formCard} ${styles.formState}`} role="alert">
           <h1>Не удалось открыть публикацию</h1>
           <p>{error}</p>
-          <button className={`${styles.btn} ${styles.btnPrimary}`} type="button" onClick={() => navigate('/studio')}>
+          <Button type="button" onClick={() => navigate('/studio')}>
             Вернуться в профиль
-          </button>
+          </Button>
         </section>
       </main>
     );
@@ -160,11 +158,11 @@ const EditPostForm = () => {
             <h1 id="edit-video-title">Редактирование видео</h1>
             <p>Обновите информацию, обложку и параметры доступа.</p>
           </div>
-          <button className={styles.closeButton} type="button" onClick={() => navigate('/studio')}
-            aria-label="Закрыть форму">×</button>
+          <CloseButton onClick={() => navigate('/studio')}
+            aria-label="Закрыть форму" />
         </header>
 
-        {error && <div className={styles.errorBanner} role="alert">{error}</div>}
+        {error && <Alert className={styles.errorBanner}>{error}</Alert>}
 
         <div className={styles.formBody}>
           <section className={styles.mediaColumn} aria-label="Обложка видео">
@@ -172,9 +170,7 @@ const EditPostForm = () => {
               <span className={styles.stepNumber}>1</span>
               <div><h2>Обложка видео</h2><p>Изображение до 5 МБ</p></div>
             </div>
-            <div className={styles.editThumbnail}>
-              <ThumbnailUpload thumbnail={formData.thumbnailUrl} onChange={handleThumbnailChange} />
-            </div>
+            <ThumbnailUpload thumbnail={formData.thumbnailUrl} onChange={handleThumbnailChange} />
             <p className={styles.editMediaHint}>Используйте изображение формата 16:9 — оно лучше выглядит в ленте и на странице видео.</p>
           </section>
 
@@ -195,12 +191,12 @@ const EditPostForm = () => {
         <footer className={styles.actionBar}>
           <p>Изменения будут видны зрителям после сохранения.</p>
           <div className={styles.actionButtons}>
-            <button className={`${styles.btn} ${styles.btnSecondary}`} type="button"
-              onClick={() => navigate('/studio')} disabled={isSubmitting}>Отмена</button>
-            <button className={`${styles.btn} ${styles.btnPrimary}`} type="button"
+            <Button variant="secondary" type="button"
+              onClick={() => navigate('/studio')} disabled={isSubmitting}>Отмена</Button>
+            <Button type="button"
               onClick={() => void handleUpdatePost()} disabled={isSubmitting}>
               {isSubmitting ? 'Сохраняем…' : 'Сохранить изменения'}
-            </button>
+            </Button>
           </div>
         </footer>
       </section>

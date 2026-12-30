@@ -1,3 +1,4 @@
+import { Alert, Button, CloseButton, State } from '@/shared/ui';
 import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { DragDropContext, Draggable, Droppable } from 'react-beautiful-dnd';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -43,9 +44,9 @@ const PlaylistPost = memo(({ post, index, isText, canEdit, onOpen, onRemove }) =
                     </span>
                 </button>
                 {canEdit && (
-                    <button type="button" className="playlistRemoveButton" onClick={() => onRemove(post.id)}>
+                    <Button type="button" variant="danger" size="small" className="playlistRemoveButton" onClick={() => onRemove(post.id)}>
                         Удалить
-                    </button>
+                    </Button>
                 )}
             </article>
         )}
@@ -64,12 +65,12 @@ const AddPostsModal = memo(({ isOpen, isText, posts, selectedIds, isLoading, isS
                         <span>Пополнить плейлист</span>
                         <h2 id="add-posts-title">Добавить {label}</h2>
                     </div>
-                    <button type="button" onClick={onClose} aria-label="Закрыть">×</button>
+                    <CloseButton onClick={onClose} />
                 </header>
                 <div className="playlistModalBody">
-                    {error && <div className="playlistError" role="alert">{error}</div>}
-                    {isLoading && <div className="playlistModalState">Загружаем публикации…</div>}
-                    {!isLoading && posts.length === 0 && <div className="playlistModalState">Все доступные публикации уже добавлены</div>}
+                    {error && <Alert className="playlistError">{error}</Alert>}
+                    {isLoading && <State className="playlistModalState" kind="loading">Загружаем публикации…</State>}
+                    {!isLoading && posts.length === 0 && <State className="playlistModalState">Все доступные публикации уже добавлены</State>}
                     {!isLoading && posts.map((post) => {
                         const isSelected = selectedIds.has(post.id);
                         return (
@@ -92,10 +93,10 @@ const AddPostsModal = memo(({ isOpen, isText, posts, selectedIds, isLoading, isS
                 <footer className="playlistModalFooter">
                     <span>Выбрано: <strong>{selectedIds.size}</strong></span>
                     <div>
-                        <button type="button" className="playlistButtonSecondary" onClick={onClose}>Отмена</button>
-                        <button type="button" className="playlistButtonPrimary" disabled={!selectedIds.size || isSaving} onClick={onSave}>
+                        <Button type="button" variant="secondary" onClick={onClose}>Отмена</Button>
+                        <Button type="button" disabled={!selectedIds.size || isSaving} onClick={onSave}>
                             {isSaving ? 'Добавляем…' : 'Добавить'}
-                        </button>
+                        </Button>
                     </div>
                 </footer>
             </section>
@@ -225,11 +226,11 @@ const PlaylistPage = () => {
     );
 
     if (isLoading) {
-        return <PageShell className="playlistPage" contentClassName="playlistShell"><div className="playlistPageState">Загружаем плейлист…</div></PageShell>;
+        return <PageShell className="playlistPage" contentClassName="playlistShell"><State className="playlistPageState" kind="loading">Загружаем плейлист…</State></PageShell>;
     }
 
     if (!playlist) {
-        return <PageShell className="playlistPage" contentClassName="playlistShell"><div className="playlistPageState playlistPageError">{error || 'Плейлист не найден'}</div></PageShell>;
+        return <PageShell className="playlistPage" contentClassName="playlistShell"><State className="playlistPageState" kind="error">{error || 'Плейлист не найден'}</State></PageShell>;
     }
 
     return (
@@ -246,7 +247,7 @@ const PlaylistPage = () => {
                     <span className="playlistEyebrow">Плейлист · {isText ? 'Статьи' : 'Видео'}</span>
                     <h1>{playlist.title || 'Без названия'}</h1>
                     <p>{posts.length} {contentLabel} в подборке</p>
-                    {playlist.canEdit && <button type="button" className="playlistButtonPrimary" onClick={openModal}>＋ Добавить публикации</button>}
+                    {playlist.canEdit && <Button type="button" onClick={openModal}>＋ Добавить публикации</Button>}
                 </div>
             </header>
 
@@ -255,7 +256,7 @@ const PlaylistPage = () => {
                     <div><span>Содержимое</span><h2>Публикации</h2></div>
                     {playlist.canEdit && <small>{isReordering ? 'Сохраняем порядок…' : 'Перетаскивайте карточки для сортировки'}</small>}
                 </div>
-                {error && <div className="playlistError" role="alert">{error}</div>}
+                {error && <Alert className="playlistError">{error}</Alert>}
                 {posts.length > 0 ? (
                     <DragDropContext onDragEnd={reorderPosts}>
                         <Droppable droppableId="playlist-posts">
@@ -274,7 +275,7 @@ const PlaylistPage = () => {
                         <span aria-hidden="true">{isText ? 'Aa' : '▶'}</span>
                         <h3>Плейлист пока пуст</h3>
                         <p>{playlist.canEdit ? 'Добавьте первые публикации — формат плейлиста уже зафиксирован.' : 'Автор пока не добавил публикации.'}</p>
-                        {playlist.canEdit && <button type="button" className="playlistButtonPrimary" onClick={openModal}>Добавить публикации</button>}
+                        {playlist.canEdit && <Button type="button" onClick={openModal}>Добавить публикации</Button>}
                     </div>
                 )}
             </section>

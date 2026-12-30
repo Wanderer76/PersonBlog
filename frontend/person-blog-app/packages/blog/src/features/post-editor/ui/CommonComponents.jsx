@@ -1,92 +1,45 @@
-import { useRef } from 'react';
+import { Button, Input, Select, Textarea } from '@/shared/ui';
+import { useRef, useState } from 'react';
 import styles from './CommonComponents.module.css';
-import { useState } from 'react';
 
-// Общий компонент для ввода названия
-export const TitleInput = ({ value, onChange, placeholder }) => (
-    <div className={styles.formGroup}>
-        <label>Заголовок</label>
-        <input
-            className={styles.modalContent}
-            type="text"
-            placeholder={placeholder}
-            name="title"
-            value={value}
-            onChange={onChange}
-        />
-    </div>
+export const TitleInput = (props) => (
+    <Input label="Заголовок" name="title" {...props} />
 );
 
-// Общий компонент для миниатюры (создание)
-// export const ThumbnailUpload = ({ thumbnail, onChange }) => {
-//     const fileInputRef = useRef(null);
-
-//     const handleClick = () => {
-//         fileInputRef.current?.click();
-//     };
-
-//     return (
-//         <div className={styles.formGroup}>
-//             <label>Превью (миниатюра)</label>
-//             <div className={styles.uploadThumbnail} onClick={handleClick}>
-//                 {thumbnail ? (
-//                     <img
-//                         src={typeof thumbnail === 'string' ? thumbnail : URL.createObjectURL(thumbnail)}
-//                         alt="Превью"
-//                         className={styles.thumbnailPreview}
-//                     />
-//                 ) : (
-//                     <>
-//                         <span>📷</span>
-//                         <p>Выберите изображение</p>
-//                     </>
-//                 )}
-//             </div>
-//             <input
-//                 ref={fileInputRef}
-//                 name="thumbnail"
-//                 type="file"
-//                 className={`${styles.thumbnailInput} ${styles.fileInput}`}
-//                 accept="image/*"
-//                 hidden
-//                 onChange={onChange}
-//             />
-//         </div>
-//     );
-// };
-
-// Общий компонент для миниатюры (редактирование)
-export const ThumbnailEdit = ({ thumbnailUrl, onChange }) => (
-    <div className={styles.formGroup}>
-        <label>Заставка видео</label>
-        <div className={styles.thumbnailContainer}>
-            {thumbnailUrl ? (
-                <img
-                    src={thumbnailUrl}
-                    alt="Заставка видео"
-                    className={styles.thumbnailImage}
+export const ThumbnailEdit = ({ thumbnailUrl, onChange }) => {
+    const inputRef = useRef(null);
+    return (
+        <div className={styles.formGroup}>
+            <label>Заставка видео</label>
+            <div className={styles.thumbnailContainer}>
+                {thumbnailUrl ? (
+                    <img
+                        src={thumbnailUrl}
+                        alt="Заставка видео"
+                        className={styles.thumbnailImage}
+                    />
+                ) : (
+                    <div className={styles.thumbnailPlaceholder}>
+                        <span>🖼️</span>
+                        <p>Заставка не доступна</p>
+                    </div>
+                )}
+            </div>
+            <div style={{ marginTop: '10px' }}>
+                <input
+                    type="file"
+                    accept="image/*"
+                    hidden
+                    ref={inputRef}
+                    onChange={onChange}
                 />
-            ) : (
-                <div className={styles.thumbnailPlaceholder}>
-                    <span>🖼️</span>
-                    <p>Заставка не доступна</p>
-                </div>
-            )}
+                <Button type="button" variant="secondary" onClick={() => inputRef.current?.click()}>
+                    Выбрать новую заставку
+                </Button>
+            </div>
         </div>
-        <div style={{ marginTop: '10px' }}>
-            <input
-                type="file"
-                accept="image/*"
-                hidden
-                id="thumbnailInput"
-                onChange={onChange}
-            />
-            <label htmlFor="thumbnailInput" className={`${styles.btn} ${styles.btnSecondary}`}>
-                Выбрать новую заставку
-            </label>
-        </div>
-    </div>
-);
+    );
+};
 
 export const ThumbnailUpload = ({ thumbnail, onChange }) => {
     const fileInputRef = useRef(null);
@@ -143,21 +96,10 @@ export const ThumbnailUpload = ({ thumbnail, onChange }) => {
 };
 
 // Общий компонент для описания
-export const DescriptionTextarea = ({ value, onChange, placeholder }) => (
-    <div className={styles.formGroup}>
-        <label>Описание</label>
-        <textarea
-            className={`${styles.modalContent} ${styles.description}`}
-            rows="4"
-            placeholder={placeholder}
-            name="description"
-            value={value}
-            onChange={onChange}
-        />
-    </div>
+export const DescriptionTextarea = (props) => (
+    <Textarea label="Описание" name="description" {...props} />
 );
 
-// Общий компонент для настроек приватности
 export const CategoryMultiSelect = ({ options = [], value = [], onChange }) => {
   const [isOpen, setIsOpen] = useState(false);
 
@@ -242,19 +184,11 @@ export const CategoryMultiSelect = ({ options = [], value = [], onChange }) => {
 
 // Общий компонент для настроек приватности
 export const PrivacySelect = ({ options, value, onChange }) => (
-    <div className={styles.formGroup}>
-        <label>Настройки приватности</label>
-        <div className={styles.privacySettings}>
-            <select name="visibility" value={value} onChange={onChange}>
-                {options?.map((v) => (
-                    <option key={v.value} value={v.value}>
-                        {v.text}
-                    </option>
-                ))}
-            </select>
-            <span>🔒</span>
-        </div>
-    </div>
+    <Select label="Настройки приватности" name="visibility" value={value} onChange={onChange}>
+        {options?.map(option => (
+            <option key={option.value} value={option.value}>{option.text}</option>
+        ))}
+    </Select>
 );
 
 // Общий компонент для кнопок действий
@@ -266,19 +200,17 @@ export const ActionButtons = ({
     isSubmitting = false
 }) => (
     <div className={styles.actionButtons}>
-        <button
-            className={`${styles.btn} ${styles.btnSecondary}`}
+        <Button type="button" variant="secondary"
             onClick={onCancel}
             disabled={isSubmitting}
         >
             {cancelText}
-        </button>
-        <button
-            className={`${styles.btn} ${styles.btnPrimary}`}
+        </Button>
+        <Button type="button"
             onClick={onSubmit}
             disabled={isSubmitting}
         >
             {isSubmitting ? 'Загрузка...' : submitText}
-        </button>
+        </Button>
     </div>
 );

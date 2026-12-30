@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Button } from '@/shared/ui/Button/Button';
+import { Alert, Button, CloseButton, State } from '@/shared/ui';
 import { MediaUploader, PrivacySelect, RichTextEditor, TitleInput } from '@/features/post-editor';
 import type { InlineImageUpload } from '@/features/post-editor';
 import { getTextPostInlineMediaIds } from '@/entities/post';
@@ -126,16 +126,15 @@ const CreateTextPostForm = () => {
     }, [isEditing, postId]);
 
     if (isLoading) {
-        return <main className="create-text-post-page"><div className="create-text-post-loading">Загрузка формы…</div></main>;
+        return <main className="create-text-post-page"><State panel kind="loading" className="create-text-post-loading">Загрузка формы…</State></main>;
     }
 
     if (hasLoadError) {
         return (
             <main className="create-text-post-page">
-                <div className="create-text-post-loading" role="alert">
-                    <p>{errors.general}</p>
+                <State panel kind="error" className="create-text-post-loading" action={
                     <Button type="button" variant="secondary" onClick={() => navigate(-1)}>Вернуться назад</Button>
-                </div>
+                }>{errors.general}</State>
             </main>
         );
     }
@@ -151,10 +150,10 @@ const CreateTextPostForm = () => {
                             ? 'Измените заголовок, текст, медиафайлы или настройки доступа.'
                             : 'Поделитесь текстом и при необходимости прикрепите изображения, видео или аудио.'}</p>
                     </div>
-                    <button type="button" className="create-text-post-form__close" aria-label="Закрыть" onClick={() => navigate(-1)}>×</button>
+                    <CloseButton aria-label="Закрыть" onClick={() => navigate(-1)} />
                 </header>
 
-                {errors.general && <p className="create-text-post-form__error create-text-post-form__error--general" role="alert">{errors.general}</p>}
+                {errors.general && <Alert className="create-text-post-form__error--general">{errors.general}</Alert>}
 
                 <div className="create-text-post-form__body">
                     <section className="create-text-post-form__section" aria-labelledby="text-post-content-heading">
@@ -163,11 +162,11 @@ const CreateTextPostForm = () => {
                             <div><h2 id="text-post-content-heading">Содержание</h2><p>Придумайте заголовок и напишите основной текст.</p></div>
                         </div>
                         <TitleInput
+                            error={errors.title}
                             value={formData.Title}
                             onChange={(event: ChangeEvent<HTMLInputElement>) => handleChange('Title', event.target.value)}
                             placeholder="Например, итоги недели"
                         />
-                        {errors.title && <p className="create-text-post-form__error" role="alert">{errors.title}</p>}
 
                         <div className="create-text-post-form__field">
                             <label>Текст</label>

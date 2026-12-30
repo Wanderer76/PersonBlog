@@ -1,5 +1,6 @@
 :root {
   color-scheme: light;
+  --color-brand-subtle: color-mix(in srgb, var(--color-brand-500) 10%, var(--color-surface));
   --color-brand-500: #ff7b00;
   --color-brand-600: #e66f00;
   --color-brand-700: #c95f00;
@@ -13,7 +14,15 @@
   --color-background: #ededee;
   --color-border: #dedee1;
   --color-border-strong: #c8c8cc;
-  --focus-ring: 0 0 0 3px rgb(255 123 0 / 24%);
+  --color-danger-subtle: color-mix(in srgb, var(--color-danger-500) 7%, var(--color-surface));
+  --color-on-brand: #18181b;
+  --color-on-danger: #fff;
+  --focus-ring: 0 0 0 3px color-mix(in srgb, var(--color-brand-500) 28%, transparent);
+  --control-height: 42px;
+  --control-radius: var(--radius-md);
+  --button-radius: var(--radius-pill);
+  --font-size-sm: 14px;
+  --font-size-md: 16px;
   --shadow-sm: 0 1px 3px rgb(24 24 27 / 10%);
   --shadow-md: 0 8px 24px rgb(24 24 27 / 8%);
   --radius-sm: 6px;

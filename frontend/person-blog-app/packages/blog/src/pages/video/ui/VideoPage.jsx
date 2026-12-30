@@ -1,3 +1,4 @@
+import { Button, Input } from '@/shared/ui';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useEffect, useRef, useState } from 'react';
 import VideoPlayer from '@/features/video-player';
@@ -519,9 +520,9 @@ const VideoPage = function () {
             <VideoPageState
                 title="Не удалось открыть видео"
                 action={(
-                    <button type="button" className="primary-button" onClick={() => setReloadKey((value) => value + 1)}>
+                    <Button type="button" onClick={() => setReloadKey((value) => value + 1)}>
                         Повторить
-                    </button>
+                    </Button>
                 )}
             >
                 {loadError}
@@ -606,7 +607,7 @@ const VideoPage = function () {
                                 <div className="add-comment">
                                     <div className="comment-avatar-placeholder" aria-hidden="true">Вы</div>
                                     <div className="comment-input-container">
-                                        <input
+                                        <Input
                                             type="text"
                                             value={newCommentText}
                                             onChange={(event) => setNewCommentText(event.target.value)}
@@ -617,14 +618,13 @@ const VideoPage = function () {
                                             className="comment-input"
                                             aria-label="Текст комментария"
                                         />
-                                        <button
+                                        <Button
                                             type="button"
                                             onClick={handleAddComment}
-                                            className="primary-button"
                                             disabled={!newCommentText.trim()}
                                         >
                                             Отправить
-                                        </button>
+                                        </Button>
                                     </div>
                                 </div>
                             )}

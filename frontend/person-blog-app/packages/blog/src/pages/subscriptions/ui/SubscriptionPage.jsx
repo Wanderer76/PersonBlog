@@ -1,3 +1,4 @@
+import { Button, ButtonLink, State } from '@/shared/ui';
 import { useEffect, useState } from "react";
 import { getSubscriber } from "@/shared/api/generated/subscriber/subscriber";
 import { Link } from "react-router-dom";
@@ -52,7 +53,7 @@ const SubscriptionPage = function () {
     if (loading) {
         return (
             <div className={styles.container}>
-                <div className={styles.loading}>Загрузка подписок...</div>
+                <State kind="loading">Загрузка подписок...</State>
             </div>
         );
     }
@@ -60,7 +61,7 @@ const SubscriptionPage = function () {
     if (error) {
         return (
             <div className={styles.container}>
-                <div className={styles.error}>{error}</div>
+                <State kind="error">{error}</State>
             </div>
         );
     }
@@ -71,10 +72,7 @@ const SubscriptionPage = function () {
                 <p className={styles.count}>Всего подписок: {pagination.totalCount}</p>
 
                 {subscriptions.length === 0 ? (
-                    <div className={styles.empty}>
-                        <p>У вас пока нет подписок</p>
-                        <Link to="/channels" className={styles.exploreButton}>Найти каналы</Link>
-                    </div>
+                    <State panel title="У вас пока нет подписок" action={<ButtonLink to="/channels">Найти каналы</ButtonLink>} />
                 ) : (
                     <>
                         <div className={styles.grid}>
@@ -108,19 +106,19 @@ const SubscriptionPage = function () {
 
                         {pagination.totalPages > 1 && (
                             <div className={styles.pagination}>
-                                <button
+                                <Button type="button" variant="secondary"
                                     onClick={() => handlePageChange(pagination.page - 1)}
                                     disabled={pagination.page === 1}
                                 >
                                     Назад
-                                </button>
+                                </Button>
                                 <span>Страница {pagination.page} из {pagination.totalPages}</span>
-                                <button
+                                <Button type="button" variant="secondary"
                                     onClick={() => handlePageChange(pagination.page + 1)}
                                     disabled={pagination.page === pagination.totalPages}
                                 >
                                     Вперед
-                                </button>
+                                </Button>
                             </div>
                         )}
                     </>

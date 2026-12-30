@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import { Button } from '@/shared/ui/Button/Button';
+import { Button } from '@/shared/ui';
 import { getLocalDateTime } from '@/shared/lib/date';
 import DefaultProfileIcon from '@/shared/assets/defaultProfilePic.png';
 import '@/entities/profile/ui/ProfileHeader/ProfileHeader.css';

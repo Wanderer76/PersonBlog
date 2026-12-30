@@ -29,25 +29,7 @@
   font-size: 1rem;
 }
 
-.markAllButton,
-.moreButton,
-.readButton {
-  border: 0;
-  border-radius: var(--radius-pill);
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.markAllButton {
-  flex: 0 0 auto;
-  padding: 10px 16px;
-  background: var(--color-brand-500);
-  color: #fff;
-}
-
-.markAllButton:hover:not(:disabled) { background: var(--color-brand-600); }
-.markAllButton:disabled { opacity: 0.45; cursor: default; }
+.markAllButton { flex: none; }
 
 .filter {
   display: inline-flex;
@@ -77,8 +59,8 @@
 }
 
 .unread {
-  border-color: rgb(255 123 0 / 45%);
-  background: linear-gradient(90deg, rgb(255 123 0 / 8%), var(--color-surface) 30%);
+  border-color: var(--color-brand-500);
+  background: linear-gradient(90deg, var(--color-brand-subtle), var(--color-surface) 30%);
 }
 
 .kindIcon {
@@ -93,7 +75,7 @@
   font-weight: 800;
 }
 
-.unread .kindIcon { background: rgb(255 123 0 / 14%); }
+.unread .kindIcon { background: var(--color-brand-subtle); }
 
 .itemBody { min-width: 0; }
 .itemHeader { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); }
@@ -101,41 +83,9 @@
 .itemHeader time { flex: 0 0 auto; color: var(--color-text-muted); font-size: 0.8rem; }
 .itemBody p { margin: var(--space-1) 0 0; color: var(--color-text-secondary); font-size: 1rem; line-height: 1.5; }
 
-.readButton {
-  padding: 8px 12px;
-  background: transparent;
-  color: var(--color-brand-700);
-}
-.readButton:hover { background: rgb(255 123 0 / 10%); }
+.error { margin-bottom: var(--space-4); }
+.moreButton { display: flex; width: fit-content; margin: var(--space-5) auto 0; }
 
-.state,
-.empty,
-.error {
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
-  color: var(--color-text-secondary);
-}
-
-.state { padding: 56px var(--space-5); text-align: center; }
-.empty { padding: 64px var(--space-5); text-align: center; border: 1px dashed var(--color-border-strong); }
-.empty > span { display: grid; width: 52px; height: 52px; margin: 0 auto var(--space-4); place-items: center; border-radius: 50%; background: rgb(255 123 0 / 12%); color: var(--color-brand-700); font-size: 1.5rem; }
-.empty h2 { margin: 0; color: var(--color-text-primary); font-size: 1.15rem; }
-.empty p { margin: var(--space-2) 0 0; font-size: 1rem; }
-.error { margin-bottom: var(--space-4); padding: 12px 16px; border: 1px solid rgb(220 38 38 / 30%); color: var(--color-danger-600); }
-
-.moreButton {
-  display: block;
-  margin: var(--space-5) auto 0;
-  padding: 10px 18px;
-  border: 1px solid var(--color-border-strong);
-  background: var(--color-surface);
-  color: var(--color-text-primary);
-}
-.moreButton:hover:not(:disabled) { background: var(--color-surface-subtle); }
-
-.markAllButton:focus-visible,
-.moreButton:focus-visible,
-.readButton:focus-visible,
 .filter input:focus-visible { outline: 3px solid var(--color-brand-500); outline-offset: 2px; }
 
 @media (max-width: 700px) {

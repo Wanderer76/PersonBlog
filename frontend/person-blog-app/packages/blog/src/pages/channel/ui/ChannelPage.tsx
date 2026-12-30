@@ -6,7 +6,7 @@ import { ChannelSubscribeButton } from '@/features/channel-subscription';
 import DefaultProfileIcon from '@/shared/assets/defaultProfilePic.png';
 import { useIntersectionObserver } from '@/shared/hooks/useIntersectionObserver';
 import { getLocalDateTime } from '@/shared/lib/date';
-import { Tabs } from '@/shared/ui/Tabs/Tabs';
+import { State, Tabs } from '@/shared/ui';
 import { PageShell } from '@/widgets/page-shell';
 import type { ChannelTab } from '../model/types';
 import { useChannelPage } from '../model/useChannelPage';
@@ -47,8 +47,8 @@ const ChannelPageContent = ({ channelId }: ChannelPageContentProps) => {
 
   return (
     <PageShell className={styles.channelContainer} contentClassName={styles.profileContainer}>
-      {isChannelLoading && !channel && <div className={styles.pageState}>Загрузка канала...</div>}
-      {channelError && !channel && <div className={styles.pageState} role="alert">{channelError}</div>}
+      {isChannelLoading && !channel && <State panel kind="loading">Загрузка канала...</State>}
+      {channelError && !channel && <State panel kind="error">{channelError}</State>}
 
       {channel && (
         <>
@@ -106,10 +106,10 @@ const ChannelPageContent = ({ channelId }: ChannelPageContentProps) => {
                     }}
                   />
                 ))}
-                {isVideosLoading && <p className={styles.loadingState}>Загрузка видео...</p>}
-                {videosError && <p className={styles.errorState} role="alert">{videosError}</p>}
+                {isVideosLoading && <State kind="loading">Загрузка видео...</State>}
+                {videosError && <State kind="error">{videosError}</State>}
                 {!isVideosLoading && !videosError && videos.length === 0 && (
-                  <p className={styles.emptyState}>Нет доступных видео</p>
+                  <State>Нет доступных видео</State>
                 )}
               </div>
             )}
@@ -117,10 +117,10 @@ const ChannelPageContent = ({ channelId }: ChannelPageContentProps) => {
             {activeTab === 'playlists' && (
               <div className={styles.postsGrid}>
                 {playlists.map(playlist => <PlaylistCard key={playlist.id} playlist={playlist} />)}
-                {isPlaylistsLoading && <p className={styles.loadingState}>Загрузка плейлистов...</p>}
-                {playlistsError && <p className={styles.errorState} role="alert">{playlistsError}</p>}
+                {isPlaylistsLoading && <State kind="loading">Загрузка плейлистов...</State>}
+                {playlistsError && <State kind="error">{playlistsError}</State>}
                 {!isPlaylistsLoading && !playlistsError && playlists.length === 0 && (
-                  <p className={styles.emptyState}>Нет доступных плейлистов</p>
+                  <State>Нет доступных плейлистов</State>
                 )}
               </div>
             )}
@@ -155,7 +155,7 @@ const ChannelPage = () => {
   if (!channelId) {
     return (
       <PageShell className={styles.channelContainer} contentClassName={styles.profileContainer}>
-        <div className={styles.pageState} role="alert">Не указан идентификатор канала</div>
+        <State panel kind="error">Не указан идентификатор канала</State>
       </PageShell>
     );
   }

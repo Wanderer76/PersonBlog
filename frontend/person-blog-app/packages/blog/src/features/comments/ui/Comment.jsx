@@ -1,3 +1,4 @@
+import { Button, Input } from '@/shared/ui';
 import { useState } from "react";
 import { getLocalDateTime } from "@/shared/lib/date";
 import { getComments } from "@/shared/api/generated/comments/comments";
@@ -46,31 +47,31 @@ const Comment = ({ comment, postId, depth }) => {
 
                 <div className="comment-actions">
                     {!showReply &&
-                        <button className="btn btnPrimary" onClick={() => setShowReply(true)}>
+                        <Button type="button" size="small" onClick={() => setShowReply(true)}>
                             Ответить
-                        </button>
+                        </Button>
                     }
                     {showReply &&
                         <div className="comment-input-container">
-                            <input
+                            <Input aria-label="Текст ответа"
                                 type="text"
                                 value={newCommentText}
                                 onChange={(e) => setNewCommentText(e.target.value)}
                                 placeholder="Добавьте комментарий..."
                                 className="comment-input"
                             />
-                            <button
+                            <Button
                                 onClick={() => handleAddComment(comment.id)}
-                                className="btn btnPrimary"
+                                type="button" size="small"
                                 disabled={!newCommentText.trim()}>
                                 Отправить
-                            </button>
-                            <button
+                            </Button>
+                            <Button
                                 onClick={() => { setShowReply(false); setNewCommentText('') }}
-                                className="btn btnSecondary"
+                                type="button" variant="secondary" size="small"
                             >
                                 Отмена
-                            </button>
+                            </Button>
                         </div>
                     }
                 </div>

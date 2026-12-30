@@ -1,3 +1,4 @@
+import { Alert, Button, State } from '@/shared/ui';
 import { useCallback, useEffect, useState } from 'react';
 import { NOTIFICATION_CREATED_EVENT, useNotifications } from '@/app/providers/notificationContext';
 import { notificationApi, type NotificationDelivery, type NotificationItem } from '@/shared/api/notifications';
@@ -138,10 +139,10 @@ const NotificationsPage = () => {
             <h1 id="notifications-title">Уведомления</h1>
             <p>Новости ваших подписок, ответы и состояние обработки видео.</p>
           </div>
-          <button type="button" className={styles.markAllButton} onClick={markAllRead}
+          <Button type="button" className={styles.markAllButton} onClick={markAllRead}
             disabled={!snapshot || !items.some((item) => !item.readAt)}>
             Прочитать все
-          </button>
+          </Button>
         </div>
 
         <label className={styles.filter}>
@@ -149,15 +150,13 @@ const NotificationsPage = () => {
           Только непрочитанные
         </label>
 
-        {error && <div className={styles.error} role="alert">{error}</div>}
+        {error && <Alert className={styles.error}>{error}</Alert>}
         {loading ? (
-          <div className={styles.state}>Загрузка уведомлений...</div>
+          <State panel kind="loading">Загрузка уведомлений...</State>
         ) : items.length === 0 ? (
-          <div className={styles.empty}>
-            <span aria-hidden="true">✓</span>
-            <h2>{unreadOnly ? 'Всё прочитано' : 'Уведомлений пока нет'}</h2>
-            <p>{unreadOnly ? 'Новые уведомления появятся здесь.' : 'Мы сообщим о новых публикациях, ответах и приглашениях.'}</p>
-          </div>
+          <State panel title={unreadOnly ? 'Всё прочитано' : 'Уведомлений пока нет'}>
+            {unreadOnly ? 'Новые уведомления появятся здесь.' : 'Мы сообщим о новых публикациях, ответах и приглашениях.'}
+          </State>
         ) : (
           <div className={styles.list}>
             {items.map((item) => {
@@ -173,9 +172,9 @@ const NotificationsPage = () => {
                     <p>{text.description(item)}</p>
                   </div>
                   {!item.readAt && (
-                    <button type="button" className={styles.readButton} onClick={() => void markRead(item)}>
+                    <Button type="button" variant="ghost" size="small" className={styles.readButton} onClick={() => void markRead(item)}>
                       Прочитано
-                    </button>
+                    </Button>
                   )}
                 </article>
               );
@@ -184,10 +183,10 @@ const NotificationsPage = () => {
         )}
 
         {nextCursor && (
-          <button type="button" className={styles.moreButton} disabled={loadingMore}
+          <Button type="button" variant="secondary" className={styles.moreButton} loading={loadingMore}
             onClick={() => void load(nextCursor)}>
-            {loadingMore ? 'Загрузка...' : 'Показать ещё'}
-          </button>
+            Показать ещё
+          </Button>
         )}
       </section>
     </PageShell>

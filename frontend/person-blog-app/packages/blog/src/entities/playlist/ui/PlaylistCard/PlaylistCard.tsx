@@ -2,7 +2,7 @@ import { memo } from 'react';
 import { Link } from 'react-router-dom';
 import { Playlist } from '@/entities/playlist/types';
 import '@/entities/playlist/ui/PlaylistCard/PlaylistCard.css';
-import { Button } from '@/shared/ui/Button/Button';
+import { Button } from '@/shared/ui';
 
 interface PlaylistCardProps {
   playlist: Playlist;

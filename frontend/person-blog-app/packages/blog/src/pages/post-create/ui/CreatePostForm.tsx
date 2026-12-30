@@ -1,3 +1,4 @@
+import { Alert, Button, CloseButton } from '@/shared/ui';
 import { useEffect, useRef, useState } from 'react';
 import type { ChangeEvent, ComponentType } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -184,11 +185,11 @@ const CreatePostForm = () => {
             <h1 id="create-video-title">Создание видео</h1>
             <p>Добавьте файл и заполните информацию, которую увидят зрители.</p>
           </div>
-          <button className={styles.closeButton} type="button" disabled={isSubmitting} onClick={() => void handleCancel()}
-            aria-label="Закрыть форму">×</button>
+          <CloseButton disabled={isSubmitting} onClick={() => void handleCancel()}
+            aria-label="Закрыть форму" />
         </header>
 
-        {errorMessage && <div className={styles.errorBanner} role="alert">{errorMessage}</div>}
+        {errorMessage && <Alert className={styles.errorBanner}>{errorMessage}</Alert>}
 
         <div className={styles.formBody}>
           <section className={styles.mediaColumn} aria-label="Видео">
@@ -213,7 +214,7 @@ const CreatePostForm = () => {
                 <div className={styles.fileDetails}>
                   <div><strong title={postForm.video.name}>{postForm.video.name}</strong>
                     <span>{formatFileSize(postForm.video.size)} · {formatDuration(videoDuration)}</span></div>
-                  <button type="button" onClick={openFilePicker} disabled={isSubmitting}>Заменить</button>
+                  <Button type="button" variant="ghost" size="small" onClick={openFilePicker} disabled={isSubmitting}>Заменить</Button>
                 </div>
               </div>
             )}
@@ -245,12 +246,12 @@ const CreatePostForm = () => {
         <footer className={styles.actionBar}>
           <p>{postForm.video ? 'Видео загрузится в фоне. Прогресс будет доступен в профиле.' : 'Сначала выберите видеофайл.'}</p>
           <div className={styles.actionButtons}>
-            <button className={`${styles.btn} ${styles.btnSecondary}`} type="button"
-              onClick={() => void handleCancel()} disabled={isSubmitting}>Отмена</button>
-            <button className={`${styles.btn} ${styles.btnPrimary}`} type="button"
+            <Button variant="secondary" type="button"
+              onClick={() => void handleCancel()} disabled={isSubmitting}>Отмена</Button>
+            <Button type="button"
               onClick={() => void sendForm()} disabled={isSubmitting || !postForm.video}>
               {isSubmitting ? 'Подготавливаем…' : createdPostIdRef.current ? 'Повторить отправку' : 'Создать видео'}
-            </button>
+            </Button>
           </div>
         </footer>
       </section>

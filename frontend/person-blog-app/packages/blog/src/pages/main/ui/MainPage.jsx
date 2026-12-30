@@ -1,3 +1,4 @@
+import { Button, Input, State } from '@/shared/ui';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { PageShell } from '@/widgets/page-shell';
 import { BigVideoCard } from '@/entities/post';
@@ -225,7 +226,7 @@ const MainPage = function () {
                         <form onSubmit={handleSearchSubmit} className="search-container" role="search" aria-label="Поиск публикаций">
                             <div className="search-field">
                                 <label className="visually-hidden" htmlFor="main-post-search">Поиск по названию публикации</label>
-                                <input
+                                <Input
                                     id="main-post-search"
                                     type="search"
                                     placeholder="Поиск публикаций..."
@@ -237,13 +238,13 @@ const MainPage = function () {
                                     <button type="button" onClick={handleClearSearch} className="clear-button" aria-label="Очистить поиск">×</button>
                                 )}
                             </div>
-                            <button type="submit" className="search-button">Поиск</button>
+                            <Button type="submit" className="search-button">Поиск</Button>
                         </form>
                     </div>
 
                     <div className="feed-filters" aria-label="Тип публикаций">
                         {FEED_FILTERS.map((filter) => (
-                            <button
+                            <Button variant="filter"
                                 key={filter.value}
                                 type="button"
                                 className="feed-filter-button"
@@ -251,7 +252,7 @@ const MainPage = function () {
                                 onClick={() => handleFeedFilterChange(filter.value)}
                             >
                                 {filter.label}
-                            </button>
+                            </Button>
                         ))}
                     </div>
                 </section>
@@ -274,23 +275,25 @@ const MainPage = function () {
                     </div>
 
                     {isLoading && posts.length > 0 && (
-                        <div className="loading-more" role="status"><span className="loading-spinner" aria-hidden="true" />Загружаем ещё публикации</div>
+                        <State kind="loading">Загружаем ещё публикации</State>
                     )}
 
                     {loadError && (
-                        <div className="feed-state feed-state-error" role="alert">
-                            <h2>Не удалось загрузить публикации</h2>
-                            <p>Проверьте соединение и попробуйте ещё раз.</p>
-                            <button type="button" onClick={handleRetry}>Повторить</button>
-                        </div>
+                        <State panel className="feed-state" kind="error"
+                            title="Не удалось загрузить публикации"
+                            action={<Button type="button" onClick={handleRetry}>Повторить</Button>}
+                        >
+                            Проверьте соединение и попробуйте ещё раз.
+                        </State>
                     )}
 
                     {!isLoading && !loadError && visiblePosts.length === 0 && (
-                        <div className="feed-state">
-                            <h2>{activeSearchQuery ? 'Ничего не найдено' : 'Публикаций пока нет'}</h2>
-                            <p>{activeSearchQuery ? 'Попробуйте изменить запрос или проверить написание.' : 'Новые рекомендации появятся здесь позже.'}</p>
-                            {activeSearchQuery && <button type="button" onClick={handleClearSearch}>Вернуться к рекомендациям</button>}
-                        </div>
+                        <State panel className="feed-state"
+                            title={activeSearchQuery ? 'Ничего не найдено' : 'Публикаций пока нет'}
+                            action={activeSearchQuery && <Button type="button" onClick={handleClearSearch}>Вернуться к рекомендациям</Button>}
+                        >
+                            {activeSearchQuery ? 'Попробуйте изменить запрос или проверить написание.' : 'Новые рекомендации появятся здесь позже.'}
+                        </State>
                     )}
 
                     {!isLoading && !loadError && !hasMore && posts.length > 0 && (

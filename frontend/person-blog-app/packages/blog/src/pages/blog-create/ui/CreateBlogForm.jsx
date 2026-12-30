@@ -1,3 +1,4 @@
+import { Alert, Button, CloseButton } from '@/shared/ui';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import styles from '@/pages/post-create/ui/CreatePostForm.module.css';
@@ -79,18 +80,13 @@ const CreateBlogForm = () => {
                         <h1 id="create-blog-title">Создание блога</h1>
                         <p>Добавьте обложку и расскажите читателям, о чём будет ваш блог.</p>
                     </div>
-                    <button
-                        className={styles.closeButton}
-                        type="button"
+                    <CloseButton type="button"
                         onClick={() => navigate('/profile')}
-                        aria-label="Закрыть форму"
-                    >
-                        ×
-                    </button>
+                        aria-label="Закрыть форму" />
                 </header>
 
                 {errorMessage && (
-                    <div className={styles.errorBanner} role="alert">{errorMessage}</div>
+                    <Alert className={styles.errorBanner}>{errorMessage}</Alert>
                 )}
 
                 <div className={styles.formBody}>
@@ -110,21 +106,17 @@ const CreateBlogForm = () => {
                 <footer className={styles.actionBar}>
                     <p>Название можно будет изменить позже в настройках блога.</p>
                     <div className={styles.actionButtons}>
-                        <button
-                            className={`${styles.btn} ${styles.btnSecondary}`}
-                            type="button"
+                        <Button variant="secondary" type="button"
                             onClick={() => navigate('/profile')}
                         >
                             Отмена
-                        </button>
-                        <button
-                            className={`${styles.btn} ${styles.btnPrimary}`}
-                            type="button"
+                        </Button>
+                        <Button type="button"
                             disabled={isCreating || !blogForm.title.trim()}
                             onClick={() => void sendForm()}
                         >
                             {isCreating ? 'Создаём…' : 'Создать блог'}
-                        </button>
+                        </Button>
                     </div>
                 </footer>
             </section>

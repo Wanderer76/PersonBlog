@@ -1,3 +1,4 @@
+import { Button } from '@/shared/ui';
 import { useRef, useState } from 'react';
 import styles from '@/pages/post-create/ui/CreatePostForm.module.css';
 
@@ -43,7 +44,7 @@ const BlogCoverUpload = ({ file, imagePreview, disabled, onSelect }) => {
                     onDragOver={(event) => event.preventDefault()}
                     onDragLeave={() => setIsDragging(false)}
                     onDrop={handleDrop}
-                    style={isDragging ? { borderColor: 'var(--create-accent)', background: '#fff8f3' } : undefined}
+                    style={isDragging ? { borderColor: 'var(--color-brand-500)', background: 'var(--color-brand-subtle)' } : undefined}
                 >
                     <span className={styles.uploadIcon} aria-hidden="true">+</span>
                     <strong>Выберите изображение</strong>
@@ -64,9 +65,7 @@ const BlogCoverUpload = ({ file, imagePreview, disabled, onSelect }) => {
                             </strong>
                             <span>Обложка блога</span>
                         </div>
-                        <button type="button" onClick={openFilePicker} disabled={disabled}>
-                            Заменить
-                        </button>
+                        <Button type="button" variant="ghost" size="small" onClick={openFilePicker} disabled={disabled}>Заменить</Button>
                     </div>
                 </div>
             )}

@@ -1,3 +1,4 @@
+import { Alert, Button, ButtonLink, Input } from '@/shared/ui';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useProfilePreview } from '@/entities/profile/model/profilePreview';
@@ -60,10 +61,17 @@ export default function EditProfilePage() {
                         reader.readAsDataURL(file);
                     }} /></label><p className={styles.muted}>JPG, PNG или WebP · до 5 МБ</p>
                 </div>
-                <div><label className={styles.field}>Имя<input value={name} onChange={event => setName(event.target.value)} maxLength={100} required /></label>{person.username && <label className={styles.field}>Логин<input value={`@${person.username}`} readOnly /></label>}<p className={styles.muted}>Редактирование интересов появится позже.</p></div>
+                <div>
+                    <Input label="Имя" value={name} onChange={event => setName(event.target.value)} maxLength={100} required />
+                    {person.username && <Input label="Логин" value={`@${person.username}`} readOnly />}
+                    <p className={styles.muted}>Редактирование интересов появится позже.</p>
+                </div>
             </div>
-            {error && <p role="alert">{error}</p>}
-            <div className={styles.actions}><Link className={styles.secondary} to="/profile">Отмена</Link><button className={styles.primary} type="submit" disabled={isSaving}>{isSaving ? 'Сохраняем…' : 'Сохранить'}</button></div>
+            {error && <Alert>{error}</Alert>}
+            <div className={styles.actions}>
+                <ButtonLink variant="secondary" to="/profile">Отмена</ButtonLink>
+                <Button type="submit" disabled={isSaving}>{isSaving ? 'Сохраняем…' : 'Сохранить'}</Button>
+            </div>
         </form>
     </main>;
 }

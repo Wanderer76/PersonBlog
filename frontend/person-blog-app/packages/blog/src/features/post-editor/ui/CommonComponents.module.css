@@ -1,19 +1,5 @@
-.formGroup { margin-bottom: 17px; }
-.formGroup > label { display: block; margin-bottom: 8px; color: var(--color-text-primary); font-size: 14px; font-weight: 700; }
-.modalContent,
-.privacySettings select {
-  width: 100%;
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
-  color: var(--color-text-primary);
-}
-.modalContent { padding: 12px 14px; }
-.modalContent:focus,
-.privacySettings select:focus { border-color: var(--color-brand-500); outline: none; box-shadow: var(--focus-ring); }
-.description { min-height: 92px; resize: vertical; }
-.privacySettings { display: flex; align-items: center; gap: 10px; }
-.privacySettings select { padding: 11px 38px 11px 13px; }
+.formGroup { margin-bottom: var(--space-4); }
+.formGroup > label { display: block; margin-bottom: var(--space-2); color: var(--color-text-primary); font-size: var(--font-size-sm); font-weight: 700; }
 .uploadThumbnail {
   position: relative;
   display: grid;
@@ -49,17 +35,17 @@
 .multiselectContainer {
   position: relative;
   display: flex;
-  min-height: 46px;
+  min-height: var(--control-height);
   align-items: center;
   border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-md);
+  border-radius: var(--control-radius);
   background: var(--color-surface);
   cursor: pointer;
 }
 .multiselectContainer:focus-within { border-color: var(--color-brand-500); box-shadow: var(--focus-ring); }
 .multiselectSelectedTags { display: flex; min-width: 0; flex: 1; flex-wrap: wrap; gap: 6px; padding: 8px 10px; }
 .placeholder { color: var(--color-text-muted); }
-.tag { padding: 4px 9px; border-radius: var(--radius-pill); background: #fff1e8; color: var(--color-brand-700); font-size: 12px; font-weight: 700; }
+.tag { padding: 4px 9px; border-radius: var(--radius-pill); background: var(--color-brand-subtle); color: var(--color-brand-700); font-size: 12px; font-weight: 700; }
 .dropdownTrigger { padding: 0 12px; color: var(--color-text-secondary); }
 .dropdownArrow { font-size: 11px; }
 .multiselectList {
@@ -80,13 +66,6 @@
 }
 .multiselectList li { display: flex; justify-content: space-between; padding: 9px 10px; border-radius: var(--radius-sm); cursor: pointer; }
 .multiselectList li:hover { background: var(--color-surface-subtle); }
-.multiselectList li.selected { background: #fff7ed; color: var(--color-brand-700); font-weight: 700; }
+.multiselectList li.selected { background: var(--color-brand-subtle); color: var(--color-brand-700); font-weight: 700; }
 .checkmark { color: var(--color-brand-600); }
 .actionButtons { display: flex; flex: 0 0 auto; gap: 10px; }
-.btn { display: inline-flex; min-height: 44px; align-items: center; padding: 0 20px; border: 0; border-radius: var(--radius-md); cursor: pointer; font-weight: 700; }
-.btn:focus-visible { outline: none; box-shadow: var(--focus-ring); }
-.btn:disabled { cursor: not-allowed; opacity: 0.55; }
-.btnPrimary { background: var(--color-brand-500); color: white; }
-.btnPrimary:hover:not(:disabled) { background: var(--color-brand-600); }
-.btnSecondary { background: var(--color-surface-subtle); color: var(--color-text-primary); }
-.btnSecondary:hover { background: var(--color-border); }
