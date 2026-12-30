@@ -1,12 +1,16 @@
 import { useState } from 'react';
 import '../styles/index.css';
 import { Alert, Button, ButtonLink, CloseButton, Input, Select, State, Tabs, Textarea } from '@/shared/ui';
+import { ChatExample, CommentsExample, FilesExample } from './Examples';
 import styles from './Showcase.module.css';
 
 const sections = [
   { id: 'controls', label: 'Кнопки' },
   { id: 'fields', label: 'Формы' },
-  { id: 'feedback', label: 'Сообщения' },
+  { id: 'feedback', label: 'Состояния' },
+  { id: 'files', label: 'Файлы' },
+  { id: 'comments', label: 'Комментарии' },
+  { id: 'chat', label: 'Чаты' },
 ];
 
 export function Showcase() {
@@ -65,6 +69,9 @@ export function Showcase() {
             <Button fullWidth type="reset" variant="secondary" onClick={() => setTitle('')}>Очистить</Button>
           </form>
         )}
+        {section === 'files' && <FilesExample />}
+        {section === 'comments' && <CommentsExample />}
+        {section === 'chat' && <ChatExample />}
         {section === 'feedback' && (
           <div className={styles.feedback}>
             <State panel kind="loading">Загрузка публикаций…</State>

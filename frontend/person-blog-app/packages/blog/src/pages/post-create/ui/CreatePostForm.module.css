@@ -50,8 +50,6 @@
   text-transform: uppercase;
 }
 
-.uploadArea:focus-visible { outline: 2px solid var(--color-brand-500); outline-offset: 2px; }
-
 .errorBanner { margin: 22px 34px 0; }
 
 .formBody {
@@ -85,40 +83,6 @@
   font-weight: 800;
 }
 
-
-.uploadArea {
-  display: flex;
-  min-height: 300px;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
-  gap: 8px;
-  padding: 36px;
-  border: 2px dashed var(--color-border-strong);
-  border-radius: 16px;
-  background: var(--color-surface-subtle);
-  color: var(--color-text-secondary);
-  cursor: pointer;
-  text-align: center;
-  transition: border-color 160ms ease, background 160ms ease, transform 160ms ease;
-}
-
-.uploadArea:hover { border-color: var(--color-brand-500); background: var(--color-brand-subtle); transform: translateY(-1px); }
-.uploadArea strong { color: var(--color-text-primary); font-size: 18px; }
-.uploadIcon {
-  display: grid;
-  width: 58px;
-  height: 58px;
-  margin-bottom: 8px;
-  place-items: center;
-  border-radius: 18px;
-  background: var(--color-brand-500);
-  color: var(--color-on-brand);
-  font-size: 30px;
-  font-weight: 300;
-}
-
-.fileInput { display: none; }
 .previewContainer { overflow: hidden; border: 1px solid var(--color-border); border-radius: 16px; background: var(--color-text-primary); }
 .videoPreview { display: block; width: 100%; aspect-ratio: 16 / 9; background: #09090b; object-fit: contain; }
 .fileDetails {
@@ -181,7 +145,6 @@
   .pageShell { padding: 20px 14px 48px; }
   .formBody { grid-template-columns: 1fr; }
   .mediaColumn { border-right: 0; border-bottom: 1px solid var(--color-border); }
-  .uploadArea { min-height: 260px; }
 }
 
 @media (max-width: 560px) {
@@ -198,5 +161,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .uploadArea, .progressFill { transition: none; }
+  .progressFill { transition: none; }
 }

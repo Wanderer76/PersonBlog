@@ -1,4 +1,4 @@
-import { Button, Input } from '@/shared/ui';
+import { Button, Composer } from '@/shared/ui';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useEffect, useRef, useState } from 'react';
 import VideoPlayer from '@/features/video-player';
@@ -149,6 +149,7 @@ const PlaylistQueue = ({ playlist, posts, currentPostId, currentIndex, isLoading
 
 const VideoPage = function () {
     const { postId } = useParams();
+    const currentPost = useRef(postId);
     const location = useLocation();
     const navigate = useNavigate();
     const searchParams = new URLSearchParams(location.search);
@@ -165,7 +166,6 @@ const VideoPage = function () {
     const [comments, setComments] = useState([]);
     const [commentCount, setCommentCount] = useState(0);
     const [commentsError, setCommentsError] = useState(false);
-    const [newCommentText, setNewCommentText] = useState('');
     const [reactionPending, setReactionPending] = useState(false);
     const [subscriptionPending, setSubscriptionPending] = useState(false);
     const [conferencePending, setConferencePending] = useState(false);
@@ -232,8 +232,8 @@ const VideoPage = function () {
         setRecommendations([]);
         setComments([]);
         setCommentCount(0);
+        currentPost.current = postId;
         setCommentsError(false);
-        setNewCommentText('');
         setTime(urlTime);
         watchedTimeRef.current = 0;
         nextThresholdRef.current = 30;
@@ -303,25 +303,23 @@ const VideoPage = function () {
         await JwtTokenService.redirectToAuth(window.location.href);
     };
 
-    const handleAddComment = async () => {
-        if (!newCommentText.trim()) return;
+    const handleAddComment = async (text) => {
+        const response = await commentsApi.postApiCommentsCreate({
+            postId,
+            replyTo: null,
+            text,
+        });
+        if (response.status !== 200) throw new Error('Не удалось отправить комментарий');
+        if (currentPost.current !== postId) return;
 
         try {
-            const response = await commentsApi.postApiCommentsCreate({
-                postId,
-                replyTo: null,
-                text: newCommentText.trim(),
-            });
-
-            if (response.status === 200) {
-                const commentsResponse = await commentsApi.getApiCommentsList({ postId });
-                setComments(commentsResponse.data?.comments ?? []);
-                setCommentCount(commentsResponse.data?.count ?? 0);
-                setNewCommentText('');
-            }
-        } catch (error) {
-            console.error('Ошибка при добавлении комментария:', error);
-            setActionMessage('Не удалось отправить комментарий. Попробуйте ещё раз.');
+            const commentsResponse = await commentsApi.getApiCommentsList({ postId });
+            if (currentPost.current !== postId) return;
+            setCommentsError(false);
+            setComments(commentsResponse.data?.comments ?? []);
+            setCommentCount(commentsResponse.data?.count ?? 0);
+        } catch {
+            if (currentPost.current === postId) setCommentsError(true);
         }
     };
 
@@ -605,27 +603,7 @@ const VideoPage = function () {
                             <h2>{commentCount} комментариев</h2>
                             {JwtTokenService.isAuth() && (
                                 <div className="add-comment">
-                                    <div className="comment-avatar-placeholder" aria-hidden="true">Вы</div>
-                                    <div className="comment-input-container">
-                                        <Input
-                                            type="text"
-                                            value={newCommentText}
-                                            onChange={(event) => setNewCommentText(event.target.value)}
-                                            onKeyDown={(event) => {
-                                                if (event.key === 'Enter' && !event.shiftKey) handleAddComment();
-                                            }}
-                                            placeholder="Добавьте комментарий…"
-                                            className="comment-input"
-                                            aria-label="Текст комментария"
-                                        />
-                                        <Button
-                                            type="button"
-                                            onClick={handleAddComment}
-                                            disabled={!newCommentText.trim()}
-                                        >
-                                            Отправить
-                                        </Button>
-                                    </div>
+                                    <Composer key={postId} placeholder="Добавьте комментарий…" onSend={handleAddComment} />
                                 </div>
                             )}
                             {commentsError

@@ -1,4 +1,4 @@
-import { Alert, Button, Input, State } from '@/shared/ui';
+import { Alert, Button, FilePicker, Input, State } from '@/shared/ui';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { DragDropContext, Draggable, Droppable } from 'react-beautiful-dnd';
 import { useNavigate } from 'react-router-dom';
@@ -7,7 +7,7 @@ import { PlayListContentTypeModel, PlayListKindModel } from '@/shared/api/genera
 import styles from './CreatePlaylistForm.module.css';
 
 const playListApi = getPlayList();
-const ALLOWED_IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
+const ALLOWED_IMAGE_TYPES = 'image/jpeg,image/png,image/webp';
 const MAX_IMAGE_SIZE = 10 * 1024 * 1024;
 
 const CONTENT_TYPES = [
@@ -97,16 +97,6 @@ const CreatePlaylistForm = () => {
     };
 
     const selectThumbnail = (file) => {
-        if (!file) return;
-        if (!ALLOWED_IMAGE_TYPES.has(file.type)) {
-            setError('Для обложки выберите изображение JPG, PNG или WebP.');
-            return;
-        }
-        if (file.size > MAX_IMAGE_SIZE) {
-            setError('Размер обложки не должен превышать 10 МБ.');
-            return;
-        }
-
         setError('');
         setThumbnail(file);
         setThumbnailPreview(URL.createObjectURL(file));
@@ -199,28 +189,17 @@ const CreatePlaylistForm = () => {
                                 </div>
                                 {thumbnail && <Button type="button" size="small" variant="danger" onClick={removeThumbnail}>Удалить</Button>}
                             </div>
-                            <label className={`${styles.coverUpload} ${thumbnailPreview ? styles.coverUploadFilled : ''}`}>
-                                {thumbnailPreview ? (
-                                    <>
-                                        <img src={thumbnailPreview} alt="Предпросмотр обложки плейлиста" />
-                                        <span className={styles.coverOverlay}>Заменить изображение</span>
-                                    </>
-                                ) : (
-                                    <span className={styles.coverPlaceholder}>
-                                        <i aria-hidden="true">＋</i>
-                                        <strong>Загрузить изображение</strong>
-                                        <small>Нажмите, чтобы выбрать файл</small>
-                                    </span>
-                                )}
-                                <input
-                                    type="file"
-                                    accept="image/jpeg,image/png,image/webp"
-                                    onChange={(event) => {
-                                        selectThumbnail(event.currentTarget.files?.[0]);
-                                        event.currentTarget.value = '';
-                                    }}
-                                />
-                            </label>
+                            {thumbnailPreview && (
+                                <img className={styles.coverPreview} src={thumbnailPreview} alt="Предпросмотр обложки плейлиста" />
+                            )}
+                            <FilePicker
+                                accept={ALLOWED_IMAGE_TYPES}
+                                maxBytes={MAX_IMAGE_SIZE}
+                                compact={Boolean(thumbnailPreview)}
+                                label={thumbnailPreview ? 'Заменить изображение' : 'Загрузить изображение'}
+                                hint="или перетащите его в эту область"
+                                onFiles={([file]) => selectThumbnail(file)}
+                            />
                         </div>
 
                         <div className={styles.typeChooser} role="radiogroup" aria-label="Формат плейлиста">

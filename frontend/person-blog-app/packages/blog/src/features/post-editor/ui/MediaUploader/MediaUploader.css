@@ -1,63 +1,24 @@
 .media-uploader {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-}
-
-.media-uploader-dropzone {
-  border: 2px dashed #e0e0e0;
-  border-radius: 8px;
-  padding: 32px;
-  text-align: center;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  background: #fafafa;
-}
-
-.media-uploader-dropzone:hover {
-  border-color: #2196f3;
-  background: #e3f2fd;
-}
-
-.media-uploader-dropzone.is-active {
-  border-color: #2196f3;
-  background: #e3f2fd;
-}
-
-.media-uploader-dropzone.has-error {
-  border-color: #f44336;
-  background: #ffebee;
-}
-
-.media-uploader-input {
-  display: none;
-}
-
-.media-uploader-dropzone p {
-  margin: 8px 0;
-  color: #616161;
-}
-
-.media-uploader-hint {
-  font-size: 12px;
-  color: #9e9e9e;
+  gap: var(--space-4);
 }
 
 .media-uploader-preview {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .media-uploader-file {
   position: relative;
-  border: 1px solid #e0e0e0;
+  border: 1px solid var(--color-border);
   border-radius: 8px;
   padding: 8px;
   display: flex;
   flex-direction: column;
   gap: 8px;
-  background: white;
+  background: var(--color-surface);
   overflow: hidden;
 }
 
@@ -76,19 +37,33 @@
   align-items: center;
   justify-content: center;
   font-size: 48px;
-  background: #f5f5f5;
+  background: var(--color-surface-subtle);
   border-radius: 4px;
 }
 
 .media-uploader-file-name {
   font-size: 12px;
-  color: #424242;
+  color: var(--color-text-primary);
   word-break: break-word;
 }
 
 .media-uploader-file-size {
   font-size: 11px;
-  color: #9e9e9e;
+  color: var(--color-text-secondary);
+}
+
+.media-uploader-open {
+  position: absolute;
+  inset: 0;
+  background: transparent;
+  cursor: pointer;
+  border: 0;
+  border-radius: inherit;
+}
+
+.media-uploader-open:focus-visible {
+  outline: 2px solid var(--color-brand-500);
+  outline-offset: -3px;
 }
 
 .media-uploader-file-remove {
@@ -98,7 +73,7 @@
   width: 24px;
   height: 24px;
   border: none;
-  background: rgba(244, 67, 54, 0.9);
+  background: var(--color-danger-500);
   color: white;
   border-radius: 50%;
   cursor: pointer;
@@ -109,10 +84,10 @@
 }
 
 .media-uploader-file-remove:hover {
-  background: #f44336;
+  background: var(--color-danger-600);
 }
 
 .media-uploader-error {
-  color: #f44336;
+  color: var(--color-danger-500);
   font-size: 14px;
 }

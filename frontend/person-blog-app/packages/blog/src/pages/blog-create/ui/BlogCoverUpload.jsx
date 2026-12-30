@@ -1,24 +1,17 @@
-import { Button } from '@/shared/ui';
-import { useRef, useState } from 'react';
+import { FilePicker } from '@/shared/ui';
 import styles from '@/pages/post-create/ui/CreatePostForm.module.css';
 
 const BlogCoverUpload = ({ file, imagePreview, disabled, onSelect }) => {
-    const fileInputRef = useRef(null);
-    const [isDragging, setIsDragging] = useState(false);
-
-    const openFilePicker = () => fileInputRef.current?.click();
-
-    const handleKeyDown = (event) => {
-        if (event.key !== 'Enter' && event.key !== ' ') return;
-        event.preventDefault();
-        openFilePicker();
-    };
-
-    const handleDrop = (event) => {
-        event.preventDefault();
-        setIsDragging(false);
-        onSelect(event.dataTransfer.files?.[0]);
-    };
+    const picker = (
+        <FilePicker
+            accept="image/jpeg,image/png,image/webp"
+            disabled={disabled}
+            compact={Boolean(imagePreview)}
+            label={imagePreview ? 'Заменить' : 'Выберите изображение'}
+            hint="или перетащите его в эту область"
+            onFiles={([selected]) => onSelect(selected)}
+        />
+    );
 
     return (
         <section className={styles.mediaColumn} aria-label="Обложка блога">
@@ -30,27 +23,7 @@ const BlogCoverUpload = ({ file, imagePreview, disabled, onSelect }) => {
                 </div>
             </div>
 
-            {!imagePreview ? (
-                <div
-                    className={styles.uploadArea}
-                    role="button"
-                    tabIndex={0}
-                    onClick={openFilePicker}
-                    onKeyDown={handleKeyDown}
-                    onDragEnter={(event) => {
-                        event.preventDefault();
-                        setIsDragging(true);
-                    }}
-                    onDragOver={(event) => event.preventDefault()}
-                    onDragLeave={() => setIsDragging(false)}
-                    onDrop={handleDrop}
-                    style={isDragging ? { borderColor: 'var(--color-brand-500)', background: 'var(--color-brand-subtle)' } : undefined}
-                >
-                    <span className={styles.uploadIcon} aria-hidden="true">+</span>
-                    <strong>Выберите изображение</strong>
-                    <span>или перетащите его в эту область</span>
-                </div>
-            ) : (
+            {!imagePreview ? picker : (
                 <div className={styles.previewContainer}>
                     <img
                         src={imagePreview}
@@ -65,20 +38,10 @@ const BlogCoverUpload = ({ file, imagePreview, disabled, onSelect }) => {
                             </strong>
                             <span>Обложка блога</span>
                         </div>
-                        <Button type="button" variant="ghost" size="small" onClick={openFilePicker} disabled={disabled}>Заменить</Button>
+                        {picker}
                     </div>
                 </div>
             )}
-
-            <input
-                ref={fileInputRef}
-                name="photoUrl"
-                type="file"
-                className={styles.fileInput}
-                accept="image/jpeg,image/png,image/webp"
-                hidden
-                onChange={(event) => onSelect(event.currentTarget.files?.[0])}
-            />
         </section>
     );
 };

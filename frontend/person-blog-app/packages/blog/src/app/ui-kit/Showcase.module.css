@@ -22,3 +22,21 @@
 .row { display: flex; gap: var(--space-3); flex-wrap: wrap; align-items: center; }
 .row + h2 { margin-top: var(--space-8); }
 .feedback { display: grid; gap: var(--space-4); }
+
+.feedback h2 { margin: 0; font-size: 18px; }
+.preview {
+  width: 60px;
+  height: 44px;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, var(--color-brand-500), var(--color-brand-700));
+}
+.layout { display: grid; grid-template-columns: 30% minmax(0, 1fr); }
+.layout aside { min-width: 0; padding-right: var(--space-4); border-right: 1px solid var(--color-border); }
+.layout aside input { margin-bottom: var(--space-3); }
+.thread { display: grid; min-width: 0; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); padding-left: var(--space-5); }
+.history { display: grid; max-height: 380px; overflow-y: auto; gap: var(--space-3); }
+@media (max-width: 740px) {
+  .layout { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+  .layout aside { padding: 0; border: 0; }
+  .thread { padding: 0; }
+}

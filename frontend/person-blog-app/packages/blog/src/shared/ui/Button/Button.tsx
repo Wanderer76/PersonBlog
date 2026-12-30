@@ -46,6 +46,8 @@ export const CloseButton = (props: Omit<ButtonProps, 'children' | 'variant' | 's
     variant="secondary"
     className={[styles.close, props.className].filter(Boolean).join(' ')}
   >
-    ×
+    <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false">
+      <path d="M4 4l10 10M14 4L4 14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+    </svg>
   </Button>
 );

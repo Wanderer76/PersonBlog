@@ -1,4 +1,4 @@
-import { Alert, Button, CloseButton } from '@/shared/ui';
+import { Alert, Button, CloseButton, FilePicker } from '@/shared/ui';
 import { useEffect, useRef, useState } from 'react';
 import type { ChangeEvent, ComponentType } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -53,7 +53,6 @@ const formatDuration = (seconds: number) => {
 
 const CreatePostForm = () => {
   const navigate = useNavigate();
-  const fileInputRef = useRef<HTMLInputElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const submittingRef = useRef(false);
   const createdPostIdRef = useRef<string | null>(null);
@@ -85,24 +84,17 @@ const CreatePostForm = () => {
     return () => { isActive = false; };
   }, []);
 
+  const chooseVideo = ([file]: File[]) => {
+    if (submittingRef.current) return;
+    setErrorMessage(null);
+    setVideoDuration(0);
+    setPostForm(previous => ({ ...previous, video: file }));
+  };
+
   const updateForm = (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     if (submittingRef.current) return;
     const target = event.currentTarget;
     const file = target instanceof HTMLInputElement ? target.files?.[0] : undefined;
-
-    if (target.name === 'video' && file) {
-      if (file.size > 2 * 1024 * 1024 * 1024) {
-        setErrorMessage('Максимальный размер видео — 2 ГБ');
-        return;
-      }
-      if (!file.type.startsWith('video/')) {
-        setErrorMessage('Выберите видеофайл');
-        return;
-      }
-      setVideoDuration(0);
-      setPostForm(previous => ({ ...previous, video: file }));
-      return;
-    }
 
     if (target.name === 'thumbnail' && file) {
       setPostForm(previous => ({
@@ -174,7 +166,6 @@ const CreatePostForm = () => {
     }
   };
 
-  const openFilePicker = () => fileInputRef.current?.click();
 
   return (
     <main className={styles.pageShell}>
@@ -199,14 +190,8 @@ const CreatePostForm = () => {
             </div>
 
             {!postForm.video ? (
-              <div className={styles.uploadArea} role="button" tabIndex={0} onClick={openFilePicker}
-                onKeyDown={event => {
-                  if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openFilePicker(); }
-                }}>
-                <span className={styles.uploadIcon}>↑</span>
-                <strong>Выберите видео</strong>
-                <span>или перетащите файл в эту область</span>
-              </div>
+              <FilePicker accept="video/*" maxBytes={2 * 1024 ** 3} disabled={isSubmitting}
+                label="Выберите видео" hint="или перетащите файл в эту область" onFiles={chooseVideo} />
             ) : (
               <div className={styles.previewContainer}>
                 <video className={styles.videoPreview} ref={videoRef} controls preload="metadata"
@@ -214,12 +199,11 @@ const CreatePostForm = () => {
                 <div className={styles.fileDetails}>
                   <div><strong title={postForm.video.name}>{postForm.video.name}</strong>
                     <span>{formatFileSize(postForm.video.size)} · {formatDuration(videoDuration)}</span></div>
-                  <Button type="button" variant="ghost" size="small" onClick={openFilePicker} disabled={isSubmitting}>Заменить</Button>
+                  <FilePicker compact accept="video/*" maxBytes={2 * 1024 ** 3} disabled={isSubmitting}
+                    label="Заменить" onFiles={chooseVideo} />
                 </div>
               </div>
             )}
-            <input ref={fileInputRef} name="video" type="file" className={styles.fileInput}
-              accept="video/*" hidden onChange={updateForm} />
           </section>
 
           <section className={styles.detailsColumn} aria-label="Информация о публикации">

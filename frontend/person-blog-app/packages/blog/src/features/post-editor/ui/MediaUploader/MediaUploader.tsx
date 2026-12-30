@@ -1,4 +1,5 @@
-import { useState, useRef, ChangeEvent, useCallback, useEffect, useMemo } from 'react';
+import { useState, useCallback, useEffect, useMemo } from 'react';
+import { FilePicker } from '@/shared/ui';
 import { ALLOWED_MEDIA_TYPES, MAX_FILE_SIZE } from './MediaUploader.constants';
 import './MediaUploader.css';
 
@@ -25,55 +26,12 @@ export const MediaUploader = ({
   onRemoveExisting,
   error
 }: MediaUploaderProps) => {
-  const inputRef = useRef<HTMLInputElement>(null);
-  const [dragActive, setDragActive] = useState(false);
   const [previewIndex, setPreviewIndex] = useState<number | null>(null);
   const fileUrls = useMemo(() => files.map((file) => URL.createObjectURL(file)), [files]);
 
   useEffect(() => () => {
     fileUrls.forEach((url) => URL.revokeObjectURL(url));
   }, [fileUrls]);
-
-  const handleFiles = (newFiles: File[]) => {
-    const validFiles = newFiles.filter((file) => {
-      if (file.size > MAX_FILE_SIZE) {
-        alert(`Файл "${file.name}" превышает 20МБ`);
-        return false;
-      }
-      if (!ALLOWED_MEDIA_TYPES.includes(file.type)) {
-        alert(`Файл "${file.name}" имеет недопустимый формат`);
-        return false;
-      }
-      return true;
-    });
-
-    onChange([...files, ...validFiles]);
-  };
-
-  const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files) {
-      handleFiles(Array.from(e.target.files));
-    }
-  };
-
-  const handleDrag = (e: React.DragEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (e.type === 'dragenter' || e.type === 'dragover') {
-      setDragActive(true);
-    } else if (e.type === 'dragleave') {
-      setDragActive(false);
-    }
-  };
-
-  const handleDrop = (e: React.DragEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setDragActive(false);
-    if (e.dataTransfer.files) {
-      handleFiles(Array.from(e.dataTransfer.files));
-    }
-  };
 
   const removeFile = (index: number) => {
     onChange(files.filter((_, i) => i !== index));
@@ -110,7 +68,7 @@ export const MediaUploader = ({
   }, [previewIndex, closePreview, navigatePreview]);
 
   const renderPreviewContent = (file: File, url: string) => {
-    
+
     if (file.type.startsWith('image/')) {
       return <img src={url} alt={file.name} />;
     } else if (file.type.startsWith('video/')) {
@@ -127,25 +85,9 @@ export const MediaUploader = ({
 
   return (
     <div className="media-uploader">
-      <div
-        className={`media-uploader-dropzone ${dragActive ? 'is-active' : ''} ${error ? 'has-error' : ''}`}
-        onDragEnter={handleDrag}
-        onDragLeave={handleDrag}
-        onDragOver={handleDrag}
-        onDrop={handleDrop}
-        onClick={() => inputRef.current?.click()}
-      >
-        <input
-          ref={inputRef}
-          type="file"
-          multiple
-          accept={ALLOWED_MEDIA_TYPES.join(',')}
-          onChange={handleChange}
-          className="media-uploader-input"
-        />
-        <p>📁 Перетащите файлы сюда или кликните для выбора</p>
-        <p className="media-uploader-hint">До 20МБ каждый (изображения, видео, аудио)</p>
-      </div>
+      <FilePicker multiple accept={ALLOWED_MEDIA_TYPES.join(',')} maxBytes={MAX_FILE_SIZE}
+        label="Добавить медиафайлы" hint="Перетащите изображения, видео или аудио до 20 МБ каждый"
+        onFiles={selected => onChange([...files, ...selected])} />
 
       {(existingFiles.length > 0 || files.length > 0) && (
         <div className="media-uploader-preview">
@@ -170,7 +112,6 @@ export const MediaUploader = ({
                   onClick={() => onRemoveExisting(file.id)}
                   className="media-uploader-file-remove"
                   aria-label={`Удалить файл ${file.name}`}
-                  title="Удалить файл"
                 >
                   ×
                 </button>
@@ -178,11 +119,12 @@ export const MediaUploader = ({
             </div>
           ))}
           {files.map((file, index) => (
-            <div 
-              key={index} 
+            <div
+              key={index}
               className="media-uploader-file"
-              onClick={() => openPreview(index)}
             >
+              <button type="button" className="media-uploader-open"
+                aria-label={'Открыть ' + file.name} onClick={() => openPreview(index)} />
               {file.type.startsWith('image/') ? (
                 <img src={fileUrls[index]} alt={file.name} />
               ) : file.type.startsWith('video/') ? (
@@ -203,7 +145,7 @@ export const MediaUploader = ({
                   removeFile(index);
                 }}
                 className="media-uploader-file-remove"
-                title="Удалить файл"
+                aria-label={'Удалить ' + file.name}
               >
                 ×
               </button>
@@ -218,19 +160,21 @@ export const MediaUploader = ({
       {previewIndex !== null && files[previewIndex] && (
         <div className="media-preview-modal" onClick={closePreview}>
           <div className="media-preview-modal-content" onClick={(e) => e.stopPropagation()}>
-            <button className="media-preview-modal-close" onClick={closePreview}>
+            <button type="button" aria-label="Закрыть предпросмотр" className="media-preview-modal-close" onClick={closePreview}>
               ×
             </button>
-            
+
             {files.length > 1 && (
               <>
-                <button 
+                <button type="button"
+                  aria-label="Предыдущий файл"
                   className="media-preview-modal-nav media-preview-modal-prev"
                   onClick={() => navigatePreview(-1)}
                 >
                   ‹
                 </button>
-                <button 
+                <button type="button"
+                  aria-label="Следующий файл"
                   className="media-preview-modal-nav media-preview-modal-next"
                   onClick={() => navigatePreview(1)}
                 >
@@ -241,7 +185,7 @@ export const MediaUploader = ({
                 </div>
               </>
             )}
-            
+
             {renderPreviewContent(files[previewIndex], fileUrls[previewIndex])}
           </div>
         </div>

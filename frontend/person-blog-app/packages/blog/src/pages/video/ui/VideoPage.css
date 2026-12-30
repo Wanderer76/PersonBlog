@@ -237,95 +237,8 @@
     background: #fff;
 }
 
-.add-comment {
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-    margin-top: 20px;
-    margin-bottom: 24px;
-}
-
-.comment-avatar,
-.comment-avatar-placeholder {
-    width: 40px;
-    height: 40px;
-    flex: 0 0 40px;
-    border-radius: 50%;
-    object-fit: cover;
-}
-
-.comment-avatar-placeholder {
-    display: grid;
-    place-items: center;
-    background: #303033;
-    color: #fff;
-    font-size: 12px;
-    font-weight: 700;
-}
-
-.comment-input-container {
-    display: flex;
-    flex: 1;
-    min-width: 0;
-    gap: 10px;
-}
-
-.comment-input { flex: 1 1 160px; min-width: 0; }
-
-.comments-list {
-    display: flex;
-    flex-direction: column;
-    gap: 18px;
-}
-
-.comment {
-    display: flex;
-    gap: 12px;
-}
-
-.comment-content {
-    min-width: 0;
-    flex: 1;
-}
-
-.comment-header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 8px;
-    margin-bottom: 5px;
-}
-
-.comment-author {
-    color: #242424;
-    font-size: 14px;
-    font-weight: 700;
-}
-
-.comment-date {
-    color: #777;
-    font-size: 12px;
-}
-
-.comment-text {
-    margin-bottom: 8px;
-    font-size: 14px;
-    line-height: 1.5;
-    overflow-wrap: anywhere;
-}
-
-.comment-replies {
-    margin-top: 14px;
-    padding-left: 14px;
-    border-left: 2px solid #ececee;
-}
-
-.no-comments {
-    padding: 32px 16px 18px;
-    color: #747474;
-    font-size: 15px;
-    text-align: center;
-}
+.add-comment { margin: var(--space-5) 0 var(--space-6); }
+.comments-list { display: grid; gap: var(--space-5); }
 
 .comments-unavailable {
     margin-top: 18px;
@@ -713,18 +626,6 @@ button.playlist-queue-title:hover {
     .comments-section {
         margin-top: 22px;
         padding: 18px 14px;
-    }
-
-    .add-comment {
-        gap: 9px;
-    }
-
-    .comment-input-container {
-        flex-wrap: wrap;
-    }
-
-    .comment-input-container > button {
-        margin-left: auto;
     }
 
     .recommendation-list {
