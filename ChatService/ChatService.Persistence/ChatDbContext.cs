@@ -20,6 +20,16 @@ public class ChatDbContext : BaseDbContext
     {
         base.OnModelCreating(modelBuilder);
         modelBuilder.HasDefaultSchema("Chat");
+
+        {
+            var entity = modelBuilder.Entity<ChatMemberLink>();
+            entity.HasKey(x => new { x.ChatId, x.ChatMemberId });
+        }
+
+        {
+            var entity = modelBuilder.Entity<MessageReader>();
+            entity.HasKey(x => new { x.MessageId, x.UserId });
+        }
     }
 
 }

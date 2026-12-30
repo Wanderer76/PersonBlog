@@ -11,5 +11,6 @@ public static class ApplicationDiExtensions
         services.AddScoped<DefaultChatService>();
         services.AddScoped<MessageService>();
         services.AddScoped<IHasCurrentUserChat, HasCurrentUserChat>();
+        services.AddScoped<IChatFileStorage, ChatFileStorage>();
     }
 }
